@@ -2,7 +2,7 @@
 import "./Sidebar.css";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
-import { FaSignOutAlt, FaCog, FaBars, FaTimes, FaUsers, FaCalendarAlt, FaChartLine } from "react-icons/fa";
+import { FaSignOutAlt, FaCog, FaBars, FaTimes, FaUsers, FaCalendarAlt, FaChartLine, FaUser } from "react-icons/fa";
 
 function construireUrl(chemin) {
   if (!chemin) return null;
@@ -38,19 +38,16 @@ export default function Sidebar({ active }) {
   // Dashboard, Demandes, Pointage, Organigramme et Calendrier reviendront
   // au fil des versions suivantes (voir CHANGELOG.md).
   const menuItems = [
-  {
-    label: "Dashboard", icon: <FaChartLine />, path: "/dashboard",
-    actif: location.pathname === "/dashboard",
-  },
-  {
-    label: "Employés", icon: <FaUsers />, path: "/employes",
-    actif: location.pathname === "/employes" || location.pathname.startsWith("/employes/"),
-  },
-  {
-    label: "Assiduité", icon: <FaCalendarAlt />, path: "/assiduite",
-    actif: location.pathname === "/assiduite",
-  },
-];
+  { label: "Dashboard", icon: <FaChartLine />, path: "/dashboard", roles: ["admin"],
+    actif: location.pathname === "/dashboard" },
+  { label: "Employés", icon: <FaUsers />, path: "/employes", roles: ["admin"],
+    actif: location.pathname === "/employes" || location.pathname.startsWith("/employes/") },
+  { label: "Assiduité", icon: <FaCalendarAlt />, path: "/assiduite", roles: ["admin"],
+    actif: location.pathname === "/assiduite" },
+  { label: "Mon profil", icon: <FaUser />, path: "/mon-profil",
+    roles: ["employe", "chefdeservice", "chefdedepartement"],
+    actif: location.pathname.startsWith("/employes/") },
+].filter((item) => item.roles.includes(user?.role));
 
   return (
     <>

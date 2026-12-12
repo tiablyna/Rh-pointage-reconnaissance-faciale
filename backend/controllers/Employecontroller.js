@@ -76,7 +76,7 @@ const getAllEmployes = async (req, res) => {
         populate: { path: "structure", select: "nom_departement STRacro" },
       })
       .populate("horaire", "nom_horaire type heure_debut heure_fin")
-      .select("-mot_de_passe")
+      .select("-mot_de_passe -encodages_faciaux")
       .sort({ nom: 1 });
 
     res.json(employes);
@@ -98,7 +98,7 @@ const getEmployeById = async (req, res) => {
         },
       })
       .populate("horaire")
-      .select("-mot_de_passe");
+      .select("-mot_de_passe -encodages_faciaux");
     if (!employe)
       return res.status(404).json({ message: "Employé non trouvé" });
     res.json(employe);

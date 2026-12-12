@@ -2,8 +2,8 @@
    VARIABLES
 ═══════════════════════════════════════ */
 :root {
-  --orange:       #ff5c00;
-  --orange-clair: #fff3ee;
+  --orange:       #8159e7;
+  --orange-clair: #f3effd;
   --bleu:         #1971c2;
   --bleu-clair:   #e8f4fd;
   --violet:       #7048e8;
@@ -468,7 +468,6 @@ h1,h2,h3,h4,h5,h6,p,span,label,li,td,th,a,button,input,select { color: var(--noi
 .ligne-tags { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
 .tag-dept {
-  background: #f0f1f3;
   color: var(--gris);
   padding: 2px 10px;
   border-radius: 20px;
@@ -1097,7 +1096,7 @@ h1,h2,h3,h4,h5,h6,p,span,label,li,td,th,a,button,input,select { color: var(--noi
 
 .emp-carte-header {
   position: relative;
-  background: linear-gradient(135deg, #ff5c00 0%, #ff8c42 100%);
+  background: linear-gradient(135deg, #1a2238 0%, #8159e7 100%);
   padding: 28px 20px 20px;
   display: flex;
   justify-content: center;
@@ -1260,9 +1259,8 @@ h1,h2,h3,h4,h5,h6,p,span,label,li,td,th,a,button,input,select { color: var(--noi
 }
 
 .emp-badge-role {
-  background: var(--orange-clair);
-  color: var(--orange);
-  border: 1px solid #ffd0b0;
+  
+  border: 1px solid;
   padding: 3px 12px;
   border-radius: 20px;
   font-size: 0.75rem;
@@ -1992,17 +1990,18 @@ h1,h2,h3,h4,h5,h6,p,span,label,li,td,th,a,button,input,select { color: var(--noi
 
 /* ── Variables par défaut (orange) — écrasées dynamiquement par ThemeContext ── */
 :root {
-  --couleur-principale:           #ff5c00;
-  --couleur-principale-clair:     #fff3ee;
-  --couleur-principale-moyen:     #ffd0b0;
-  --couleur-principale-bord:      #ffb380;
-  --couleur-principale-fonce:     #e05200;
-  --couleur-principale-tres-fonce:#c44800;
-  --couleur-principale-rgb:       255, 92, 0;
+  --couleur-principale:            #8159e7;
+  --couleur-principale-clair:      #f3effd;
+  --couleur-principale-moyen:      #d3c5f7;
+  --couleur-principale-bord:       #baa4f2;
+  --couleur-principale-fonce:      #6b43d1;
+  --couleur-principale-tres-fonce: #5833b5;
+  --couleur-principale-rgb:        129, 89, 231;
+  --couleur-sombre:                #1a2238;
 
-  /* Alias pour compatibilité avec les fichiers CSS existants */
-  --orange:       #ff5c00;
-  --orange-clair: #fff3ee;
+  /* Alias de compatibilité */
+  --orange:       #8159e7;
+  --orange-clair: #f3effd;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -2010,7 +2009,7 @@ h1,h2,h3,h4,h5,h6,p,span,label,li,td,th,a,button,input,select { color: var(--noi
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .sidebar-menu li.active {
-  background: #111;
+  background: #1a2238;              /* était #111 */
   color: var(--couleur-principale) !important;
 }
 
@@ -2025,7 +2024,7 @@ h1,h2,h3,h4,h5,h6,p,span,label,li,td,th,a,button,input,select { color: var(--noi
 }
 
 .sidebar-initiales {
-  background: #111;
+  background: #1a2238;              /* était #111 */
   color: var(--couleur-principale);
 }
 
@@ -2100,10 +2099,7 @@ h1,h2,h3,h4,h5,h6,p,span,label,li,td,th,a,button,input,select { color: var(--noi
   border-color: var(--couleur-principale-moyen) !important;
 }
 
-.tag-dept {
-  background: var(--couleur-principale-clair);
-  color: var(--couleur-principale);
-}
+
 
 .emp-carte-dept {
   background: var(--couleur-principale-clair) !important;
@@ -2478,10 +2474,7 @@ h1,h2,h3,h4,h5,h6,p,span,label,li,td,th,a,button,input,select { color: var(--noi
   border-top-color: var(--couleur-principale);
 }
 
-/* Photo border */
-.emp-detail-photo {
-  border-color: var(--couleur-principale);
-}
+
 
 /* Avatar bg */
 .emp-detail-avatar {
@@ -2489,11 +2482,7 @@ h1,h2,h3,h4,h5,h6,p,span,label,li,td,th,a,button,input,select { color: var(--noi
 }
 
 /* Badge rôle employé */
-.emp-badge-role {
-  background: color-mix(in srgb, var(--couleur-principale) 10%, white) !important;
-  color: var(--couleur-principale) !important;
-  border-color: color-mix(in srgb, var(--couleur-principale) 25%, white) !important;
-}
+
 
 /* Bouton carrière */
 .emp-btn-carriere {
@@ -2686,12 +2675,7 @@ h1,h2,h3,h4,h5,h6,p,span,label,li,td,th,a,button,input,select { color: var(--noi
 /* ─── EmployeDetail : carte border-top (déjà géré) ───────────────────────── */
 /* La carte utilise border-top-color: var(--couleur-principale) via inline style */
 
-/* ─── EmployeDetail : badge rôle ──────────────────────────────────────────── */
-.emp-badge-role {
-  background: color-mix(in srgb, var(--couleur-principale) 15%, white) !important;
-  color: var(--couleur-principale) !important;
-  border-color: color-mix(in srgb, var(--couleur-principale) 30%, white) !important;
-}
+
 
 /* ─── EmployeDetail : bouton carrière ─────────────────────────────────────── */
 .emp-btn-carriere {
@@ -2700,13 +2684,14 @@ h1,h2,h3,h4,h5,h6,p,span,label,li,td,th,a,button,input,select { color: var(--noi
 .emp-btn-carriere:hover {
   background: var(--couleur-principale-fonce) !important;
 }
-
-/* ─── EmployeDetail : photo border ────────────────────────────────────────── */
-.emp-detail-photo {
-  border-color: var(--couleur-principale) !important;
+.emp-btn-modifier:hover {
+  background: #065eaf !important;
+}
+.emp-btn-supprimer:hover {
+  background: #ce0606 !important;
 }
 
-/* ─── EmployeeProfil : barre de titre ─────────────────────────────────────── */
+
 
 
 /* ─── EmployeeProfil : couleur du rôle dynamique ──────────────────────────── */
@@ -2766,9 +2751,11 @@ h1,h2,h3,h4,h5,h6,p,span,label,li,td,th,a,button,input,select { color: var(--noi
   background: var(--couleur-principale) !important;
 }
 
-/* ─── Breadcrumb actif ────────────────────────────────────────────────────── */
-.breadcrumb span:last-child {
-  color: var(--couleur-principale) !important;
+.modal-btn-annuler {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

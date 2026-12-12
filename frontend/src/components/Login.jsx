@@ -3,7 +3,11 @@ import "./login.css";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { FiMail, FiLock, FiAlertCircle } from "react-icons/fi";
 import { appearanceService, serviceAuth } from "../services/api";
+import { accueilPourRole } from "../utils/auth";
+
+const LOGO_PAR_DEFAUT = `${process.env.PUBLIC_URL}/logo.png`;
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -11,16 +15,11 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [chargement, setChargement] = useState(false);
-  const [appearance, setAppearance] = useState({
-    background: null,
-    logo: null,
-  });
+  const [appearance, setAppearance] = useState({ background: null, logo: null });
   const navigate = useNavigate();
 
-  // Le thème/logo personnalisé n'est pas encore implémenté (module "apparence"
-  // prévu dans une version ultérieure) — on retombe silencieusement sur le
-  // dégradé par défaut défini dans login.css si l'appel échoue.
   useEffect(() => {
+    document.title = "Argus";
     const loadAppearance = async () => {
       try {
         const response = await appearanceService.getSettings();
@@ -33,7 +32,7 @@ function Login() {
             : null,
         });
       } catch (error) {
-        // Pas grave : le dégradé par défaut (login.css) prend le relais.
+        // Valeurs par défaut (logo.png + dégradé du CSS)
       }
     };
     loadAppearance();
@@ -45,11 +44,9 @@ function Login() {
     setChargement(true);
     try {
       const response = await serviceAuth.login(email, password);
-
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("user", JSON.stringify(response.data.user));
-
-      navigate("/dashboard");
+      navigate(accueilPourRole(response.data.user.role));
     } catch (err) {
       console.error("Erreur login:", err);
       const status = err.response?.status;
@@ -67,83 +64,85 @@ function Login() {
     }
   };
 
+  const logo = appearance.logo || LOGO_PAR_DEFAUT;
+
   return (
-    <div
-      className="login-container"
-      style={appearance.background ? {
-        backgroundImage: `url(${appearance.background})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      } : undefined}
-    >
-      <form className="login-card" onSubmit={handleSubmit} noValidate>
-        {appearance.logo && (
-          <img src={appearance.logo} alt="Logo" className="logo" />
-        )}
-
-        <h2>Connexion</h2>
-        <p className="subtitle">Veuillez entrer vos coordonnées</p>
-
-        {error && (
-          <p role="alert" style={{
-            color: "#c92a2a",
-            background: "rgba(255,255,255,0.9)",
-            border: "1px solid #ffc9c9",
-            borderLeft: "3px solid #c92a2a",
-            borderRadius: "6px",
-            padding: "8px 12px",
-            fontSize: "0.85rem",
-            fontWeight: 600,
-            textAlign: "left",
-            marginBottom: "10px",
-          }}>
-            ⚠️ {error}
-          </p>
-        )}
-
-        <label htmlFor="login-email">Email</label>
-        <input
-          id="login-email"
-          name="email"
-          type="email"
-          placeholder="prenom.nom@exemple.com"
-          value={email}
-          required
-          autoComplete="email"
-          onChange={(e) => { setEmail(e.target.value); setError(""); }}
-        />
-
-        <label htmlFor="login-password">Mot de passe</label>
-        <div className="password-field">
-          <input
-            id="login-password"
-            name="password"
-            type={showPassword ? "text" : "password"}
-            value={password}
-            required
-            autoComplete="current-password"
-            onChange={(e) => { setPassword(e.target.value); setError(""); }}
-          />
-          <span
-            onClick={() => setShowPassword(!showPassword)}
-            role="button"
-            style={{ cursor: "pointer" }}
-          >
-            {showPassword ? <FaEyeSlash /> : <FaEye />}
-          </span>
+    <div className="lg-page">
+      {/* ── Panneau gauche : marque ── */}
+      <div className="lg-brand-shadow-wrap"> 
+        <aside
+        className="lg-brand"
+        style={appearance.background ? { backgroundImage: `linear-gradient(rgba(26,34,56,.82), rgba(26,34,56,.82)), url(${appearance.background})` } : undefined}
+      >
+        <div className="lg-brand-content">
+          <img src={logo} alt="Argus" className="lg-brand-logo" />
+          <h1>Argus</h1>
+          <p>Gestion des ressources humaines, pointage et suivi des présences.</p>
         </div>
+        <span className="lg-brand-foot">© {new Date().getFullYear()} Argus</span>
+      </aside>
+      </div>
+      {/* ── Panneau droit : formulaire ── */}
+      <main className="lg-form-zone">
+        <form className="lg-card" onSubmit={handleSubmit} noValidate>
+          <img src={logo} alt="Argus" className="lg-mobile-logo" />
 
-        <button type="submit" disabled={chargement}>
-          {chargement ? "Connexion..." : "Se connecter"}
-        </button>
-        <p style={{ marginTop: 16, fontSize: 14 }}>
-          Pas de compte ?{" "}
-          <a href="/demo-pointage" style={{ color: "#4263eb", fontWeight: 600 }}>
-            Essayer la démo de pointage par webcam
-          </a>
-        </p>
-      </form>
+          <h2>Connexion</h2>
+          <p className="lg-subtitle">Veuillez entrer vos coordonnées</p>
+
+          {error && (
+            <p role="alert" className="lg-error">
+              <FiAlertCircle /> {error}
+            </p>
+          )}
+
+          <label htmlFor="login-email">Email</label>
+          <div className="lg-input">
+            <FiMail className="lg-input-icon" />
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              placeholder="prenom.nom@exemple.com"
+              value={email}
+              required
+              autoComplete="email"
+              onChange={(e) => { setEmail(e.target.value); setError(""); }}
+            />
+          </div>
+
+          <label htmlFor="login-password">Mot de passe</label>
+          <div className="lg-input">
+            <FiLock className="lg-input-icon" />
+            <input
+              id="login-password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              placeholder="••••••••"
+              value={password}
+              required
+              autoComplete="current-password"
+              onChange={(e) => { setPassword(e.target.value); setError(""); }}
+            />
+            <button
+              type="button"
+              className="lg-eye"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+            >
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </button>
+          </div>
+
+          <button type="submit" className="lg-submit" disabled={chargement}>
+            {chargement ? "Connexion..." : "Se connecter"}
+          </button>
+
+          <p className="lg-demo">
+            Pas de compte ? <a href="/demo-pointage">Essayer la démo de pointage par webcam</a>
+          </p>
+        </form>
+      </main>
     </div>
   );
 }

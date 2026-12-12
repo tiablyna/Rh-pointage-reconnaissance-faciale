@@ -1,18 +1,14 @@
 // src/context/ThemeContext.jsx
-// ─────────────────────────────────────────────────────────────────────────────
-// La couleur principale est stockée dans apparence.json côté backend,
-// exactement comme le logo et le background de login.
-// Au démarrage, on appelle GET /api/apparence/settings pour récupérer la
-// couleur et l'appliquer immédiatement via des variables CSS sur :root.
-// ─────────────────────────────────────────────────────────────────────────────
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
-import {appearanceService} from "../services/api";
+import { appearanceService } from "../services/api";
 import axios from "axios";
 const API_BASE = `${process.env.REACT_APP_API_URL}/api/apparence`;
 
 // ── Palettes prédéfinies ──────────────────────────────────────────────────────
 export const PALETTES_PREDEFINIES = [
-  { id: "orange",  label: "Orange (défaut)",  couleur: "#ff5c00", preview: "linear-gradient(135deg, #ff5c00, #ff8c42)" },
+  // 🎨 Nouvelle palette par défaut
+  { id: "violet-nuit", label: "Violet Nuit (défaut)", couleur: "#8159e7", preview: "linear-gradient(135deg, #1a2238, #8159e7)" },
+  { id: "orange",  label: "Orange",           couleur: "#ff5c00", preview: "linear-gradient(135deg, #ff5c00, #ff8c42)" },
   { id: "bleu",    label: "Bleu Corporate",   couleur: "#1971c2", preview: "linear-gradient(135deg, #1971c2, #4dabf7)" },
   { id: "vert",    label: "Vert Émeraude",    couleur: "#0ca678", preview: "linear-gradient(135deg, #0ca678, #38d9a9)" },
   { id: "violet",  label: "Violet Premium",   couleur: "#7048e8", preview: "linear-gradient(135deg, #7048e8, #a78bfa)" },
@@ -22,7 +18,12 @@ export const PALETTES_PREDEFINIES = [
   { id: "indigo",  label: "Indigo Pro",       couleur: "#4263eb", preview: "linear-gradient(135deg, #4263eb, #748ffc)" },
 ];
 
-const COULEUR_DEFAUT = "#ff5c00";
+// 🎨 Couleur par défaut
+const COULEUR_DEFAUT = "#8159e7";
+// 🎨 Couleur sombre (sidebar, bannières)
+const COULEUR_SOMBRE = "#1a2238";
+// 🎨 L'ancien orange : si le backend renvoie encore celui-ci, on le remplace
+const ANCIEN_ORANGE = "#ff5c00";
 
 // ── Utilitaires couleur ───────────────────────────────────────────────────────
 function hexToRgb(hex) {
@@ -55,6 +56,9 @@ function appliquerCss(couleur) {
     "--couleur-principale-fonce":      assombrir(couleur, 0.15),
     "--couleur-principale-tres-fonce": assombrir(couleur, 0.28),
     "--couleur-principale-rgb":        `${r}, ${g}, ${b}`,
+    // 🎨 Couleur sombre + version claire de la couleur principale pour le texte actif de la sidebar
+    "--couleur-sombre":                COULEUR_SOMBRE,
+    "--couleur-principale-texte":      melangerBlanc(couleur, 0.35),
     // Alias rétrocompatibilité avec l'ancien code qui utilise --orange
     "--orange":                        couleur,
     "--orange-clair":                  melangerBlanc(couleur, 0.88),
@@ -70,14 +74,14 @@ export function ThemeProvider({ children }) {
   const [couleur,    setCouleur]    = useState(COULEUR_DEFAUT);
   const [chargement, setChargement] = useState(true);
 
-  // Au montage : charger depuis le backend (même endpoint que logo/favicon)
   useEffect(() => {
-    // Pré-application immédiate pour éviter le flash orange→autre couleur
     appliquerCss(COULEUR_DEFAUT);
 
     appearanceService.getSettings()
-    .then(({ data }) => {
-        const c = data.couleurPrincipale || COULEUR_DEFAUT;
+      .then(({ data }) => {
+        let c = data.couleurPrincipale || COULEUR_DEFAUT;
+        // 🎨 Si le backend a encore l'ancien orange, on bascule sur la nouvelle couleur
+        if (c.toLowerCase() === ANCIEN_ORANGE) c = COULEUR_DEFAUT;
         setCouleur(c);
         appliquerCss(c);
       })
@@ -87,13 +91,7 @@ export function ThemeProvider({ children }) {
       .finally(() => setChargement(false));
   }, []);
 
-  /**
-   * changerCouleur(hex)
-   * 1. Applique instantanément en CSS (feedback immédiat pour l'admin)
-   * 2. Sauvegarde dans le backend → partagé avec tous les utilisateurs
-   */
   const changerCouleur = useCallback(async (nouvelleCouleur) => {
-    // Application immédiate — pas besoin d'attendre la réponse serveur
     setCouleur(nouvelleCouleur);
     appliquerCss(nouvelleCouleur);
 
@@ -101,11 +99,10 @@ export function ThemeProvider({ children }) {
       await axios.put(`${API_BASE}/couleur`, { couleur: nouvelleCouleur });
     } catch (err) {
       console.error("Erreur sauvegarde couleur:", err);
-      // On garde quand même la couleur appliquée visuellement
     }
   }, []);
 
-  /** Remet #ff5c00 et le persiste côté serveur */
+  /** Remet la couleur par défaut et la persiste côté serveur */
   const reinitialiser = useCallback(async () => {
     setCouleur(COULEUR_DEFAUT);
     appliquerCss(COULEUR_DEFAUT);

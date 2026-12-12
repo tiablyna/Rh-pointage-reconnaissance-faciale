@@ -1,10 +1,15 @@
 const express = require("express");
 const router = express.Router();
 const { getPointagesRecents, getAssiduite } = require("../controllers/pointageController");
-const { verifyToken } = require("../middleware/authMiddleware");
+const { verifyToken, autoriser } = require("../middleware/authMiddleware");
 
-router.get("/", verifyToken, getPointagesRecents);
+// Vues d'ensemble du pointage : admin uniquement (les chefs de service et de
+// département y accéderont, limités à leur périmètre, avec les modules RH).
 
-router.get("/assiduite", verifyToken, getAssiduite);
+// GET /api/pointages?limit=20
+router.get("/", verifyToken, autoriser(["admin"]), getPointagesRecents);
+
+// GET /api/pointages/assiduite?mois=10&annee=2026
+router.get("/assiduite", verifyToken, autoriser(["admin"]), getAssiduite);
 
 module.exports = router;

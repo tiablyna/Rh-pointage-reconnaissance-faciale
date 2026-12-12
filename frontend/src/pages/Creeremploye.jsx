@@ -3,7 +3,10 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import { serviceEmployes, serviceStructures, servicePostes, serviceHoraires } from "../services/api";
-import { FaArrowLeft, FaCamera, FaTimes, FaCheck, FaEye, FaEyeSlash } from "react-icons/fa";
+import { FaCamera, FaTimes, FaCheck, FaEye, FaEyeSlash, FaSave, FaArrowLeft } from "react-icons/fa";
+import { FiArrowRight, FiArrowLeft } from "react-icons/fi";
+
+
 import { useTheme } from "../context/ThemeContext";
 // ─── Valider email ────────────────────────────────────────────────────────────
 const emailValide = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
@@ -251,7 +254,7 @@ export default function CreerEmploye() {
           </button>
           <div className="breadcrumb">
             <span>Employés</span><span className="bc-sep">›</span>
-            <span style={{ color: "#ff5c00" }}>Nouvel employé</span>
+            <span style={{ color: couleur }}>Nouvel employé</span>
           </div>
         </div>
 
@@ -329,7 +332,7 @@ export default function CreerEmploye() {
                   ))}
                   {photos.length < 10 && (
                     <label style={{ width: 80, height: 80, borderRadius: 12, border: "2px dashed #e4e6ea", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "#aaa", gap: 4, background: "#f5f6fa", transition: "0.15s" }}>
-                      <FaCamera size={20} color="#ff5c00" />
+                      <FaCamera size={20} color={couleur} />
                       <span style={{ fontSize: "0.7rem" }}>Ajouter</span>
                       <input type="file" accept="image/*" multiple onChange={handlePhotos} style={{ display: "none" }} />
                     </label>
@@ -529,24 +532,16 @@ export default function CreerEmploye() {
           {/* NAVIGATION ÉTAPES */}
           <div style={{ display: "flex", gap: 12, justifyContent: "flex-end", marginBottom: 40 }}>
             {etape > 1 && (
-              <button
-                type="button"
-                className="modal-btn-annuler"
-                onClick={() => { setEtape(e => e - 1); setErreurs({}); }}
-                style={{ minWidth: 120 }}
-              >
-                ← Précédent
+              <button type="button" className="modal-btn-annuler"
+                onClick={() => { setEtape(e => e - 1); setErreurs({}); }} style={{ minWidth: 120 }}>
+                <FiArrowLeft /> Précédent
               </button>
             )}
 
             {etape < 3 ? (
-              <button
-                type="button"
-                className="detail-btn-approuver"
-                style={{ background: couleur, minWidth: 160, flex: "none" }}
-                onClick={handleSuivant}
-              >
-                Suivant →
+              <button type="button" className="detail-btn-approuver"
+                style={{ background: couleur, minWidth: 160, flex: "none" }} onClick={handleSuivant}>
+                Suivant <FiArrowRight />
               </button>
             ) : (
               <button
@@ -555,7 +550,7 @@ export default function CreerEmploye() {
                 style={{ background: couleur, minWidth: 200, flex: "none" }}
                 disabled={chargement}
               >
-                {chargement ? "Création en cours..." : "✓ Créer l'employé"}
+                {chargement ? ("Création en cours...") : (<><FaSave /> Créer l'employé</>)}
               </button>
             )}
           </div>

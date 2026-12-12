@@ -5,7 +5,7 @@ Projet développé par Lyna Tiab (Master Génie Logiciel) — reconstruit ici en
 successives pour un portfolio public. Voir [CHANGELOG.md](./CHANGELOG.md) pour le détail
 des versions et la roadmap.
 
-**→ [Essayer la démo en direct](https://rh-pointage-reconnaissance-faciale-flame.vercel.app/demo-pointage) : inscris-toi avec ta webcam et teste le pointage par reconnaissance faciale, sans créer de compte.**
+**→ [Essayer la démo en direct](https://TON-PROJET.vercel.app/demo-pointage) : inscris-toi avec ta webcam et teste le pointage par reconnaissance faciale, sans créer de compte.**
 Le premier chargement peut prendre jusqu'à une minute : l'hébergement gratuit met les services en veille après une période d'inactivité.
 
 ## Stack technique
@@ -15,10 +15,18 @@ Le premier chargement peut prendre jusqu'à une minute : l'hébergement gratuit 
 
 ## Structure du dépôt
 ```
-backend/         → API Express + MongoDB + authentification JWT
-frontend/        → Application React (admin + démo publique webcam)
+backend/         → API Express + MongoDB + authentification JWT et droits par rôle
+frontend/        → Application React (administration, espace employé, démo publique webcam)
 pointagepython/  → Service Flask de reconnaissance faciale
 ```
+
+## Rôles et droits d'accès
+Les droits sont appliqués côté serveur (le frontend ne fait qu'adapter l'affichage).
+
+| Rôle | Accès |
+|---|---|
+| `admin` | Administration complète : dashboard, employés, assiduité, écriture sur postes, structures et horaires |
+| `employe`, `chefdeservice`, `chefdedepartement` | Sa propre fiche uniquement, et lecture des postes, structures et horaires |
 
 ## Déploiement
 - **Frontend** : Vercel
@@ -55,22 +63,22 @@ npm install
 npm start
 ```
 
-## État actuel : v1.4
+## État actuel : v1.5
 Le cœur du projet est fonctionnel de bout en bout : gestion des employés (CRUD + import
-en masse), authentification JWT, pointage par reconnaissance faciale testable en direct
-via la webcam (y compris par un visiteur sans compte, via `/demo-pointage`), tableau de
-bord admin et suivi d'assiduité mensuel.
+en masse), authentification JWT avec droits d'accès par rôle, pointage par reconnaissance
+faciale testable en direct via la webcam (y compris par un visiteur sans compte, via
+`/demo-pointage`), tableau de bord admin et suivi d'assiduité mensuel.
 
 ### Points connus
-- Pas encore de distinction de droits par rôle (admin vs employé).
+- Les chefs de service et de département ont les droits d'un employé jusqu'aux modules
+  Congés et Absences, qui leur donneront leur périmètre propre.
 - L'assiduité estime les jours ouvrés (jours de semaine du mois) sans tenir compte des
-  jours fériés ni des congés/absences : un employé en congé apparaît comme absent. À
-  corriger avec les modules Congés, Absences et Jours fériés.
+  jours fériés ni des congés/absences : un employé en congé apparaît comme absent.
 - Les photos uploadées en ligne sont stockées sur le disque éphémère de l'hébergeur : elles
   disparaissent à chaque redéploiement ou redémarrage. Un placeholder s'affiche à la place.
   Un stockage externe (Cloudinary) est prévu. La reconnaissance faciale n'est pas
   affectée, les empreintes étant stockées en base.
+- Les comptes créés via `/demo-pointage` (`est_test: true`) s'accumulent en base sans
+  nettoyage automatique, et apparaissent dans la liste des employés de l'administration.
 - Le thème (`/api/apparence/settings`) n'est pas encore implémenté : 404 silencieuse en
   console, sans impact (couleur par défaut appliquée).
-- Les comptes créés via `/demo-pointage` (`est_test: true`) s'accumulent en base sans
-  nettoyage automatique.

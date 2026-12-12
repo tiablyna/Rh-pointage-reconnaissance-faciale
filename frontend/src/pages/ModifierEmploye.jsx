@@ -3,9 +3,10 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import { serviceEmployes, serviceStructures, servicePostes, serviceHoraires } from "../services/api";
-import { FaArrowLeft, FaCamera, FaTimes, FaCheck, FaEye, FaEyeSlash, FaTrash } from "react-icons/fa";
+import { FaArrowLeft, FaCamera, FaTimes, FaCheck, FaEye, FaEyeSlash, FaTrash, FaSave } from "react-icons/fa";
 import ToastNotif from "../components/ToastNotif";
 import PhotoAvecSecours from "../components/PhotoAvecSecours";
+import { useTheme } from "../context/ThemeContext";
 
 function construireUrl(chemin) {
   if (!chemin) return null;
@@ -21,6 +22,7 @@ const telValide   = (t) => !t || /^[0-9\s\+\-\(\)]{7,15}$/.test(t);
 export default function ModifierEmploye() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { couleur: couleurPrincipale } = useTheme();
 
   const [departements, setDepartements] = useState([]);
   const [tousPostes,   setTousPostes]   = useState([]);
@@ -53,7 +55,7 @@ export default function ModifierEmploye() {
     const couleurs = {
       succes: "#0ca678",
       erreur: "#e03131",
-      alerte: "#ff5c00"
+      alerte:  couleurPrincipale   
     };
     setToast({
       visible: true,
@@ -342,7 +344,7 @@ export default function ModifierEmploye() {
           </button>
           <div className="breadcrumb">
             <span>Employés</span><span className="bc-sep">›</span>
-            <span style={{ color: "#ff5c00" }}>Modifier</span>
+            <span style={{ color: couleurPrincipale }}>Modifier</span>
           </div>
         </div>
 
@@ -390,7 +392,7 @@ export default function ModifierEmploye() {
               PHOTOS 
               <span style={{ 
                 fontSize: "0.75rem", 
-                color: photosManquantes ? "#e03131" : totalPhotosApresModif >= 3 ? "#0ca678" : "#ff5c00",
+                color: photosManquantes ? "#e03131" : totalPhotosApresModif >= 3 ? "#0ca678" : couleurPrincipale,
                 marginLeft: 10
               }}>
                 ({totalPhotosApresModif}/3 minimum)
@@ -438,7 +440,7 @@ export default function ModifierEmploye() {
 
               {(photosExistantes.length - photosASupprime.length + nouvellesPhotos.length) < 10 && (
                 <label style={{ width: 80, height: 80, borderRadius: 12, border: "2px dashed #e4e6ea", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "#aaa", gap: 4, background: "#f5f6fa", marginTop: 0 }}>
-                  <FaCamera size={20} color="#ff5c00" />
+                  <FaCamera size={20} color={couleurPrincipale} />
                   <span style={{ fontSize: "0.7rem" }}>Ajouter</span>
                   <input type="file" accept="image/*" multiple onChange={handleNouvellesPhotos} style={{ display: "none" }} />
                 </label>
@@ -508,7 +510,7 @@ export default function ModifierEmploye() {
               <div className="creer-champ">
                 <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   Mot de passe
-                  <label style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 400, fontSize: "0.8rem", color: "#ff5c00", cursor: "pointer" }}>
+                  <label style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 400, fontSize: "0.8rem", color: couleurPrincipale, cursor: "pointer" }}>
                     <input type="checkbox" checked={mdpChange} onChange={e => { setMdpChange(e.target.checked); setNouveauMdp(""); setErreurs(err => { const n = { ...err }; delete n.mot_de_passe; return n; }); }} />
                     Modifier le mot de passe
                   </label>
@@ -598,13 +600,13 @@ export default function ModifierEmploye() {
               type="submit" 
               className="detail-btn-approuver" 
               style={{ 
-                background: photosManquantes ? "#ccc" : "#ff5c00", 
+                background: photosManquantes ? "#ccc" : couleurPrincipale, 
                 minWidth: 200,
                 cursor: photosManquantes ? "not-allowed" : "pointer"
               }} 
               disabled={chargement || photosManquantes}
             >
-              {chargement ? "Enregistrement..." : "✓ Enregistrer les modifications"}
+              {chargement ? ("Enregistrement...") : (<> <FaSave /> Enregistrer les modifications</>)}
             </button>
           </div>
 

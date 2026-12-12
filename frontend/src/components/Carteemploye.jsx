@@ -45,12 +45,12 @@ export default function CarteEmploye({ employe, onClick }) {
     : null;
 
   // Dictionnaire des couleurs par rôle avec la couleur dynamique pour 'employe'
-  const COULEUR_ROLE = {
-    admin:             { color: "#7048e8", bg: "#f3f0ff", label: "Admin" },
-    chefdeservice:     { color: "#1971c2", bg: "#dbeafe", label: "Chef de service" },
-    chefdedepartement: { color: "#0ca678", bg: "#d1fae5", label: "Chef de dept." },
-    employe:           { color: couleurPrincipale, bg: `${couleurPrincipale}15`, label: "Employé" },
-  };
+const COULEUR_ROLE = {
+  admin:             { color: "#e64980", bg: "#fff0f6", label: "Admin" },           // rose/magenta
+  chefdeservice:     { color: "#0891b2", bg: "#e0f7fa", label: "Chef de service" }, // teal
+  chefdedepartement: { color: "#f08c00", bg: "#fff4e0", label: "Chef de dept." },   // ambre
+  employe:           { color: couleurPrincipale, bg: `${couleurPrincipale}15`, label: "Employé" }, // violet #8159e7
+};
 
   // Couleurs du rôle — fallback sur "employe" si rôle inconnu
   const role = COULEUR_ROLE[employe.role] || COULEUR_ROLE.employe;

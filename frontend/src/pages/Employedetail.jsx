@@ -17,6 +17,8 @@ import { FaArrowsRotate } from "react-icons/fa6";
 import PlanningCalendrier from "../components/PlanningCalendrier";
 import { useTheme } from "../context/ThemeContext";
 import PhotoAvecSecours from "../components/PhotoAvecSecours";
+import {estAdmin} from "../utils/auth";
+
 // ─────────────────────────────────────────────────────────────────────────────
 function construireUrl(chemin) {
   if (!chemin) return null;
@@ -224,7 +226,8 @@ function ModalCarriere({ visible, employe, onFermer, onConfirmer }) {
 export default function EmployeDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-
+  const admin = estAdmin();
+  
   const [employe, setEmploye] = useState(null);
   const [carriere, setCarriere] = useState([]);
   const [onglet, setOnglet] = useState("infos");
@@ -301,9 +304,10 @@ export default function EmployeDetail() {
     : "—";
 
   const couleurRole = {
-    admin: "#7048e8", chefdeservice: "#1971c2",
-    chefdedepartement: "#0ca678", employe: couleurPrincipale,
+    admin: "#e64980", chefdeservice: "#0891b2",
+    chefdedepartement: "#f08c00", employe: couleurPrincipale,
   };
+ 
   const couleur = couleurRole[employe.role] || couleurPrincipale;
 
   const onglets = [
@@ -376,9 +380,12 @@ export default function EmployeDetail() {
 
         {/* Breadcrumb */}
         <div className="detail-nav">
-          <button className="btn-retour" onClick={() => navigate("/employes")}>
-            <FaArrowLeft /> Retour aux employés
-          </button>
+          {/* 🔒 MODIF 1 : bouton « Retour aux employés » réservé à l'admin */}
+          {admin && (
+            <button className="btn-retour" onClick={() => navigate("/employes")}>
+              <FaArrowLeft /> Retour aux employés
+            </button>
+          )}
           <div className="breadcrumb">
             <span>Employés</span>
             <span className="bc-sep">›</span>
@@ -390,7 +397,7 @@ export default function EmployeDetail() {
         <div className="emp-detail-carte" style={{ borderTop: `5px solid ${couleur}` }}>
           <div className="emp-detail-gauche">
             {photoUrl
-              ? <img src={photoUrl} alt="photo" className="emp-detail-photo" style={{ borderColor: couleur }} onError={() => setPhotoErr(true)} />
+              ? <img src={photoUrl} alt="photo" className="emp-detail-photo" style={{ borderColor: couleur , color: couleur }} onError={() => setPhotoErr(true)} />
               : <div className="emp-detail-avatar" style={{ background: couleur }}>
                 {employe.nom?.[0]}{employe.prenom?.[0]}
               </div>
@@ -439,25 +446,28 @@ export default function EmployeDetail() {
             </div>
           </div>
 
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <button className="emp-btn-carriere" style={{ background: couleur }} onClick={() => setModalCarriere(true)}>
-              <FaExchangeAlt /> Gérer la carrière
-            </button>
-            <button
-              className="emp-btn-modifier"
-              style={{ background: "#1971c2" }}
-              onClick={() => navigate(`/employes/${id}/modifier`)}
-            >
-              <FaEdit /> Modifier
-            </button>
-            <button
-              className="emp-btn-supprimer"
-              style={{ background: "#e03131" }}
-              onClick={() => setModalSuppression(true)}
-            >
-              <FaTrash /> Supprimer
-            </button>
-          </div>
+          {/* 🔒 MODIF 2 : boutons « Gérer la carrière / Modifier / Supprimer » réservés à l'admin */}
+          {admin && (
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <button className="emp-btn-carriere" style={{ background: couleur }} onClick={() => setModalCarriere(true)}>
+                <FaExchangeAlt /> Gérer la carrière
+              </button>
+              <button
+                className="emp-btn-modifier"
+                style={{ background: "#1971c2",color:"#fff", display: "flex", gap: 10, flexWrap: "wrap" }}
+                onClick={() => navigate(`/employes/${id}/modifier`)}
+              >
+                <FaEdit /> Modifier
+              </button>
+              <button
+                className="emp-btn-supprimer"
+                style={{ background: "#e03131",color:"#fff", display: "flex", gap: 10, flexWrap: "wrap" }}
+                onClick={() => setModalSuppression(true)}
+              >
+                <FaTrash /> Supprimer
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Onglets */}
@@ -567,9 +577,12 @@ export default function EmployeDetail() {
               <h4 className="detail-section-titre">
                 HISTORIQUE DE CARRIÈRE ({carriere.length} événement{carriere.length > 1 ? "s" : ""})
               </h4>
-              <button className="emp-btn-carriere" style={{ background: couleur }} onClick={() => setModalCarriere(true)}>
-                <FaExchangeAlt /> Nouvel événement
-              </button>
+              {/* 🔒 MODIF 3 : bouton « Nouvel événement » réservé à l'admin */}
+              {admin && (
+                <button className="emp-btn-carriere" style={{ background: couleur }} onClick={() => setModalCarriere(true)}>
+                  <FaExchangeAlt /> Nouvel événement
+                </button>
+              )}
             </div>
 
             {carriere.length === 0 ? (

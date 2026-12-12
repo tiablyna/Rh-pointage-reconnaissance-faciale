@@ -27,7 +27,7 @@
   width: 38px;
   height: 38px;
   border: 3px solid #e2e8f0;
-  border-top-color: #3b82f6;
+  border-top-color: var(--couleur-principale, #8159e7);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -41,7 +41,7 @@
 .dash-title {
   font-size: 1.75rem;
   font-weight: 800;
-  color: var(--noir);
+  color: #1a2238;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -75,8 +75,8 @@
 }
 
 .dash-refresh:hover {
-  border-color: #3b82f6;
-  color: #3b82f6;
+  border-color: var(--couleur-principale, #8159e7);   /* était #3b82f6 */
+  color: var(--couleur-principale, #8159e7);
 }
 .kpi-grid {
   display: grid;

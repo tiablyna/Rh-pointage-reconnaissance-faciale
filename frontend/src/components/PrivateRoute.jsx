@@ -1,15 +1,28 @@
 // src/components/PrivateRoute.jsx
 //
-// v1.1 — Protège une route côté frontend : redirige vers /login si aucun
-// token n'est trouvé. Le vrai contrôle de sécurité reste côté backend
-// (authMiddleware), ceci n'est qu'un confort d'UX pour éviter d'afficher
-// une page qui échouera de toute façon à charger ses données.
-import { Navigate } from "react-router-dom";
+// Protège une route côté frontend.
+//   <PrivateRoute>                               → tout employé connecté
+//   <PrivateRoute roles={["admin"]}>             → admin uniquement
+//   <PrivateRoute roles={["admin"]} soiMeme="id"> → admin, ou l'employé dont l'id
+//                                                   est celui de l'URL (/employes/:id)
+//
+// Non connecté → page de connexion. Connecté sans les droits → « Accès refusé ».
+// Ce n'est qu'un confort d'affichage : le contrôle réel est fait par le
+// backend (authMiddleware : verifyToken + autoriser).
+import { Navigate, useParams } from "react-router-dom";
+import AccesRefuse from "../pages/AccesRefuse";
+import { estConnecte, getUtilisateur } from "../utils/auth";
 
-export default function PrivateRoute({ children }) {
-  const token = localStorage.getItem("token");
-  if (!token) {
+export default function PrivateRoute({ children, roles, soiMeme }) {
+  const params = useParams();
+
+  if (!estConnecte()) {
     return <Navigate to="/login" replace />;
   }
-  return children;
+
+  const user = getUtilisateur();
+  const roleAutorise = !roles || roles.includes(user.role);
+  const estSoiMeme = Boolean(soiMeme) && params[soiMeme] === user.id;
+
+  return roleAutorise || estSoiMeme ? children : <AccesRefuse />;
 }

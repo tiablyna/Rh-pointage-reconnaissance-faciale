@@ -2,6 +2,14 @@
 
 Toutes les versions notables de ce projet sont documentées ici.
 
+## [v1.5] — Droits d'accès par rôle
+- Contrôle d'accès côté serveur (`autoriser`) : l'écriture sur employés, postes, structures et horaires, la liste complète des employés, le dashboard et l'assiduité sont réservés à l'admin ; un employé ne peut lire que sa propre fiche.
+- Le rôle est relu en base à chaque requête : un compte rétrogradé ou supprimé perd ses droits immédiatement, sans attendre l'expiration du token.
+- Frontend : routes protégées par rôle, page « Accès refusé », menu adapté au rôle, redirection après connexion selon le rôle, « Mon profil » pour les non-admins.
+- Les empreintes faciales ne sont plus envoyées au navigateur.
+- Les rôles « chef de service » et « chef de département » ont pour l'instant les droits d'un employé ; leurs droits propres arriveront avec les modules Congés et Absences.
+
+
 ## [v1.4] — Tableau de bord admin et assiduité
 - Tableau de bord (`/dashboard`) : nombre d'employés, présents aujourd'hui, en retard aujourd'hui, nouveaux employés du mois, et les 10 derniers pointages.
 - Tableau d'assiduité mensuel (`/assiduite`) : par employé, jours présents, jours absents, retards et taux d'assiduité, avec sélecteur de mois et d'année. Un retard est un pointage d'entrée après l'heure de début de l'horaire de l'employé plus la tolérance ; sans horaire assigné, aucun retard n'est calculé.
@@ -41,6 +49,7 @@ Toutes les versions notables de ce projet sont documentées ici.
 - Import en masse d'employés (fichier Excel + archive ZIP de photos).
 - Frontend React : liste des employés, fiche détail, création, modification, import en masse.
 
-## À venir
-- **v1.5 → v2.0** — Modules RH complémentaires : congés, absences, heures supplémentaires, jours fériés, horaires par équipes, notifications.
+# À venir
+- **v1.6** — Pointage pour les employés connectés et validation de la démo côté visiteur.
+- **v1.7 → v2.0** — Modules RH complémentaires : congés, absences, heures supplémentaires, jours fériés, horaires par équipes, notifications, puis tableau de bord complet avec graphiques.
 - **Stockage persistant des photos** (Cloudinary), avant l'ajout des employés de démonstration.

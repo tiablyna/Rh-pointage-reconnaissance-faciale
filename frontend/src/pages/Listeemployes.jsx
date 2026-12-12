@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import { serviceEmployes, serviceStructures } from "../services/api";
 import GrilleEmployes from "../components/Grilleemployes";
-import { FaPlus, FaSearch, FaChevronDown, FaBuilding ,FaFileExcel} from "react-icons/fa";
+import { FaPlus, FaSearch, FaChevronDown, FaBuilding, FaFileExcel } from "react-icons/fa";
 import { useTheme } from "../context/ThemeContext";
 // ═════════════════════════════════════════════════════════════════════════════
 // PAGE : ListeEmployes
@@ -36,7 +36,7 @@ export default function ListeEmployes() {
   const [chargement, setChargement] = useState(false); // true pendant l'appel API
   const [dropdownOuvert, setDropdownOuvert] = useState(false); // état ouvert/fermé du dropdown
   const dropdownRef = useRef(null);                            // référence DOM pour détecter le clic extérieur
-  const { couleur : couleurPrincipale  } = useTheme();
+  const { couleur: couleurPrincipale } = useTheme();
   // ── Fermer le dropdown si clic en dehors ─────────────────────────────────
   // LOGIQUE :
   //   On attache un écouteur sur "document" entier
@@ -106,6 +106,12 @@ export default function ListeEmployes() {
     chefs: employesFiltres.filter(e => ["chefdeservice", "chefdedepartement"].includes(e.role)).length,
     employes: employesFiltres.filter(e => e.role === "employe").length,
   };
+  const COULEUR_ROLE = {
+    admin: { color: "#e64980", bg: "#fff0f6", label: "Admin" },           // rose/magenta
+    chefdeservice: { color: "#0891b2", bg: "#e0f7fa", label: "Chef de service" }, // teal
+    chefdedepartement: { color: "#f08c00", bg: "#fff4e0", label: "Chef de dept." },   // ambre
+    employe: { color: couleurPrincipale, bg: `${couleurPrincipale}15`, label: "Employé" }, // violet #8159e7
+  };
 
   // ════════════════════════════════════════════════════════════════════════════
   // RENDU
@@ -142,9 +148,9 @@ export default function ListeEmployes() {
         <div style={{ display: "flex", gap: 12, marginBottom: 20, flexWrap: "wrap" }}>
           {[
             { label: "Total", val: stats.total, color: couleurPrincipale, bg: `${couleurPrincipale}15` },
-            { label: "Admins", val: stats.admins, color: "#7048e8", bg: "#f3f0ff" },
-            { label: "Chefs", val: stats.chefs, color: "#1971c2", bg: "#e8f4fd" },
-            { label: "Employés", val: stats.employes, color: "#0ca678", bg: "#e6fcf5" },
+            { label: "Admins", val: stats.admins, color: COULEUR_ROLE.admin.color, bg: COULEUR_ROLE.admin.bg },
+            { label: "Chefs", val: stats.chefs, color: COULEUR_ROLE.chefdeservice.color, bg: COULEUR_ROLE.chefdeservice.bg },
+            { label: "Employés", val: stats.employes, color: COULEUR_ROLE.employe.color, bg: COULEUR_ROLE.employe.bg },
           ].map(s => (
             <div key={s.label} style={{
               background: s.bg, border: `1px solid ${s.color}22`,

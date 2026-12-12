@@ -1,8 +1,9 @@
 const express = require("express");
 const router = express.Router();
 const { getStats } = require("../controllers/dashboardController");
-const { verifyToken } = require("../middleware/authMiddleware");
+const { verifyToken, autoriser } = require("../middleware/authMiddleware");
 
-router.get("/stats", verifyToken, getStats);
+// GET /api/dashboard/stats — admin uniquement
+router.get("/stats", verifyToken, autoriser(["admin"]), getStats);
 
 module.exports = router;

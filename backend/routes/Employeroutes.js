@@ -13,7 +13,16 @@ const {
   supprimerEmploye,
   importerEmployes,
 } = require("../controllers/Employecontroller");
-const { verifyToken } = require("../middleware/authMiddleware");
+const { verifyToken, autoriser } = require("../middleware/authMiddleware");
+
+// Droits d'accès (v1.5) :
+//   - écriture (création, modification, suppression, carrière, import) : admin uniquement ;
+//   - liste complète : admin uniquement ;
+//   - fiche, carrière, planning : admin, ou l'employé concerné lui-même.
+// Le garde (autoriser) passe AVANT multer : un utilisateur non autorisé ne peut
+// pas déposer de fichiers sur le disque du serveur.
+const ADMIN = ["admin"];
+const adminOuSoi = (param = "id") => autoriser(ADMIN, { soiMeme: param });
 
 // ─── MULTER CONFIG — photos classiques (création / modification) ──────────────
 const storagePhoots = multer.diskStorage({
@@ -58,19 +67,19 @@ const uploadImport = multer({
 });
 
 // ─── ROUTES ───────────────────────────────────────────────────────────────────
-router.get("/",                    verifyToken, getAllEmployes);
-router.get("/:id",                 verifyToken, getEmployeById);
-router.get("/:id/carriere",        verifyToken, getCarriereEmploye);
-router.get("/:id/planning",        verifyToken, getPlanningEmploye);
+router.get("/",                    verifyToken, autoriser(ADMIN), getAllEmployes);
+router.get("/:id",                 verifyToken, adminOuSoi(), getEmployeById);
+router.get("/:id/carriere",        verifyToken, adminOuSoi(), getCarriereEmploye);
+router.get("/:id/planning",        verifyToken, adminOuSoi(), getPlanningEmploye);
 
-router.post("/",                   verifyToken, uploadPhotos.array("photos", 10), creerEmploye);
-router.put("/:id",                 verifyToken, uploadPhotos.array("photos", 10), modifierEmploye);
-router.delete("/:id",              verifyToken, supprimerEmploye);
-router.post("/:id/carriere",       verifyToken, gererCarriere);
+router.post("/",                   verifyToken, autoriser(ADMIN), uploadPhotos.array("photos", 10), creerEmploye);
+router.put("/:id",                 verifyToken, autoriser(ADMIN), uploadPhotos.array("photos", 10), modifierEmploye);
+router.delete("/:id",              verifyToken, autoriser(ADMIN), supprimerEmploye);
+router.post("/:id/carriere",       verifyToken, autoriser(ADMIN), gererCarriere);
 
 // Import en masse : POST /api/employes/import
 // Body multipart : champ "excel" (.xlsx) + champ "zip" (.zip)
-router.post("/import/masse",       verifyToken,
+router.post("/import/masse",       verifyToken, autoriser(ADMIN),
   uploadImport.fields([
     { name: "excel", maxCount: 1 },
     { name: "zip",   maxCount: 1 },
@@ -78,7 +87,7 @@ router.post("/import/masse",       verifyToken,
   importerEmployes
 );
 
-router.get("/calendrier/:employeId", verifyToken, (req, res) => {
+router.get("/calendrier/:employeId", verifyToken, adminOuSoi("employeId"), (req, res) => {
   req.params.id = req.params.employeId;
   req.query.format = "calendrier";
   return getPlanningEmploye(req, res);
