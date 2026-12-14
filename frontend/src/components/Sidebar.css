@@ -9,8 +9,9 @@
   top: 18px;
   left: 16px;
   z-index: 3000;
-  background: #1a2238;                 /* était #111 */
-  color: var(--couleur-principale, #8159e7);  border: none;
+  background: #000000;                 /* était #111 */
+  color:  #c4aefe;
+  border: none;
   border-radius: 10px;
   width: 40px;
   height: 40px;
@@ -76,14 +77,14 @@
   margin-bottom: 10px;
 }
 
-.sidebar-white .sidebar-profile img { border-color: #1a2238; }   /* était #111 */
+.sidebar-white .sidebar-profile img { border-color: #000000; }   /* était #111 */
 
 
 .sidebar-initiales {
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: #1a2238;                 /* était #111 */
+  background: #000000;                 /* était #111 */
   color: #c4b0f5; 
   font-size: 1.4rem;
   font-weight: 700;
@@ -138,15 +139,15 @@
 }
 
 .sidebar-menu li.active {
-  background: #1a2238;                 /* était #111 */
-  color: #b49cf2;                      /* était #ff7423 */
+  background: #000000;                 /* était #111 */
+  color: #c4b0f5;                      /* était #ff7423 */
   font-weight: 700;
 }
 
 .sidebar-menu li.active .menu-icon,
 .sidebar-menu li.active .menu-label,
 .sidebar-menu li.active span {
-  color: #b49cf2;                      /* était #ff7423 */
+  color: #c4b0f5;                      /* était #ff7423 */
 }
 
 .sidebar-menu li.active::before {
@@ -155,8 +156,9 @@
   left: -6px;
   width: 4px;
   height: 60%;
-  background: #1a2238;                 /* était #111 */
+  background: #000000;                 /* était #111 */
   border-radius: 10px;
+  color: #c4b0f5;                      /* était #ff7423 */
 }
 
 /* ── icône + label ── */
@@ -188,8 +190,8 @@
 }
 
 .sidebar-menu li.active .menu-badge {
-  background: color-mix(in srgb, var(--couleur-principale) 30%, white);
-  color: var(--couleur-principale);
+  background: color-mix(in srgb, #c4aefe 30%, white);
+  color: #c4b0f5;
 }
 /* ── FOOTER ── */
 .sidebar-footer {

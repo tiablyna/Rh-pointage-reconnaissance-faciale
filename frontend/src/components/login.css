@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@800&family=Inter:wght@400;600;700;800&family=Cinzel:wght@800&family=Lato:wght@400;700;900&family=Syne:wght@800&family=DM+Sans:wght@400;600;700;800&family=Playfair+Display:wght@800&family=Source+Sans+3:wght@400;600;700;800&family=Orbitron:wght@800&family=Manrope:wght@400;600;700;800&display=swap');
 /* src/components/login.css */
 .lg-page {
   position: relative;
@@ -58,6 +59,13 @@
   margin-bottom: 24px;
   filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.3));
   border-radius: 50%;
+  transition: transform 0.3s ease, filter 0.3s ease;
+  cursor: pointer;
+}
+
+.lg-brand-logo:hover {
+  transform: scale(1.15);
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.45));
 }
 
 .lg-brand h1 {
@@ -229,4 +237,62 @@
     margin: 0 auto 12px;
   }
   .lg-card h2, .lg-subtitle { text-align: center; }
+}
+
+
+/* ── Animations d'ouverture ── */
+@keyframes lg-slide-brand {
+  from { transform: translateX(calc(-100% - 100px)); } /* 100px pour cacher aussi l'ombre */
+  to   { transform: translateX(0); }
+}
+
+@keyframes lg-slide-form {
+  from { opacity: 0; transform: translateX(60px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.lg-brand-shadow-wrap {
+  animation: lg-slide-brand 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.lg-form-zone {
+  animation: lg-slide-form 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+}
+
+/* Mobile : le formulaire monte légèrement depuis le bas */
+@media (max-width: 860px) {
+  @keyframes lg-slide-form {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* Pour les utilisateurs qui désactivent les animations */
+@media (prefers-reduced-motion: reduce) {
+  .lg-brand-shadow-wrap,
+  .lg-form-zone {
+    animation: none;
+  }
+}
+
+
+/* ── Polices ── */
+.lg-page {
+  --font-brand: 'Cinzel', sans-serif;
+  --font-text: 'Lato', sans-serif;
+  font-family: var(--font-text);
+}
+
+/* au cas où un style global impose une autre police */
+.lg-page h2,
+.lg-page p,
+.lg-page label,
+.lg-page input,
+.lg-page button,
+.lg-page span {
+  font-family: var(--font-text);
+}
+
+.lg-brand h1 {
+  font-family: var(--font-brand);
 }

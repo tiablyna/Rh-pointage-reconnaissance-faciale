@@ -95,7 +95,7 @@ h1,h2,h3,h4,h5,h6,p,span,label,li,td,th,a,button,input,select { color: var(--noi
 }
 
 .sidebar-menu li:hover { background: var(--gris-clair); color: var(--noir); }
-.sidebar-menu li.actif { color: var(--orange); border-left-color: var(--orange); background: var(--orange-clair); font-weight: 700; }
+.sidebar-menu li.actif { color: #c4b0f5; border-left-color: #c4b0f5; background: var(--orange-clair); font-weight: 700; }
 
 .sidebar-footer { padding: 16px 0; border-top: 1px solid var(--bordure); }
 
@@ -2010,13 +2010,13 @@ h1,h2,h3,h4,h5,h6,p,span,label,li,td,th,a,button,input,select { color: var(--noi
 
 .sidebar-menu li.active {
   background: #1a2238;              /* était #111 */
-  color: var(--couleur-principale) !important;
+  color: #c4b0f5 !important;
 }
 
 .sidebar-menu li.active .menu-icon,
 .sidebar-menu li.active .menu-label,
 .sidebar-menu li.active span {
-  color: var(--couleur-principale) !important;
+  color: #c4b0f5 !important;
 }
 
 .sidebar-hamburger {
