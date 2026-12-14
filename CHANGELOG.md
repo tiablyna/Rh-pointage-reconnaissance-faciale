@@ -2,6 +2,15 @@
 
 Toutes les versions notables de ce projet sont documentées ici.
 
+## [v1.5.1] — Stockage persistant des photos
+- Les photos des employés sont envoyées vers Cloudinary et enregistrées en base sous forme d'URL permanente, au lieu du disque éphémère de l'hébergeur : elles ne disparaissent plus à chaque redéploiement.
+- Les photos sont reçues en mémoire et envoyées en dernier, après toutes les validations : un formulaire refusé ne laisse aucune photo orpheline. Si l'enregistrement échoue, les photos déjà envoyées sont retirées.
+- Modification : les anciennes photos ne sont supprimées qu'une fois la fiche enregistrée. Suppression d'un employé : ses photos sont supprimées de Cloudinary. Import en masse : mêmes garanties, ligne par ligne.
+- Démo publique : les photos des visiteurs ne sont plus transmises au backend ni conservées ; seules les empreintes calculées sont enregistrées.
+- Script `scripts/migrerPhotosVersCloudinary.js` pour migrer les photos locales existantes (simulation par défaut).
+- Les anciennes photos locales restent lisibles et supprimables ; celles déjà perdues affichent un placeholder jusqu'à un nouvel envoi.
+
+
 ## [v1.5] — Droits d'accès par rôle
 - Contrôle d'accès côté serveur (`autoriser`) : l'écriture sur employés, postes, structures et horaires, la liste complète des employés, le dashboard et l'assiduité sont réservés à l'admin ; un employé ne peut lire que sa propre fiche.
 - Le rôle est relu en base à chaque requête : un compte rétrogradé ou supprimé perd ses droits immédiatement, sans attendre l'expiration du token.
@@ -52,4 +61,3 @@ Toutes les versions notables de ce projet sont documentées ici.
 # À venir
 - **v1.6** — Pointage pour les employés connectés et validation de la démo côté visiteur.
 - **v1.7 → v2.0** — Modules RH complémentaires : congés, absences, heures supplémentaires, jours fériés, horaires par équipes, notifications, puis tableau de bord complet avec graphiques.
-- **Stockage persistant des photos** (Cloudinary), avant l'ajout des employés de démonstration.

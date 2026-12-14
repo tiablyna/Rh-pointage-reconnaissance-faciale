@@ -25,15 +25,11 @@ const ADMIN = ["admin"];
 const adminOuSoi = (param = "id") => autoriser(ADMIN, { soiMeme: param });
 
 // ─── MULTER CONFIG — photos classiques (création / modification) ──────────────
-const storagePhoots = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, "uploads/"),
-  filename:    (req, file, cb) => {
-    const unique = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(null, unique + path.extname(file.originalname));
-  },
-});
+// v1.5.1 : photos gardées en MÉMOIRE. Rien n'est écrit sur le disque du serveur
+// (éphémère chez l'hébergeur) : le contrôleur les envoie vers Cloudinary une fois
+// les validations passées (voir services/photoStorage.js).
 const uploadPhotos = multer({
-  storage: storagePhoots,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const types = /jpeg|jpg|png|webp/;

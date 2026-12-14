@@ -101,10 +101,8 @@ export const serviceHoraires = {
 
 // ─── DÉMO PUBLIQUE : inscription d'un employé de test (v1.3) ──────────────────
 export const serviceDemoPointage = {
-  creerEmployeTest: (formData) =>
-    API.post("/demo/employe-test", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    }),
+  // Corps JSON { prenom, nom } : les photos ne sont plus envoyées
+  creerEmployeTest: (donnees) => API.post("/demo/employe-test", donnees),
   enregistrerEmbeddings: (employeId, encodages) =>
     API.patch(`/demo/employe-test/${employeId}/embeddings`, { encodages }),
 };

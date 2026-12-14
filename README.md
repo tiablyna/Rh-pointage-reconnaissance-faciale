@@ -12,6 +12,7 @@ Le premier chargement peut prendre jusqu'à une minute : l'hébergement gratuit 
 - **Frontend** : React, React Router
 - **Backend** : Node.js, Express, MongoDB (Mongoose), JWT
 - **Reconnaissance faciale** : Python, Flask, DeepFace (ArcFace via ONNX Runtime, détection de visage OpenCV), comparaison par distance cosinus
+- **Stockage des photos** : Cloudinary
 
 ## Structure du dépôt
 ```
@@ -32,10 +33,11 @@ Les droits sont appliqués côté serveur (le frontend ne fait qu'adapter l'affi
 - **Frontend** : Vercel
 - **Backend Node et service de reconnaissance faciale** : Render (plan gratuit)
 - **Base de données** : MongoDB Atlas
+- **Photos des employes** : Cloudinary (plan gratuit)
 
 ## Démarrage en local
 
-Les 3 services doivent tourner en parallèle, chacun dans son terminal.
+Les 3 services doivent tourner en parallèle, chacun dans son terminal. 
 
 ### Backend
 ```bash
@@ -43,6 +45,7 @@ cd backend
 # copier .env.example en .env et renseigner MONGODB_URI + JWT_SECRET
 npm install
 npm start
+# renseigner aussi CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
 ```
 
 ### Service de reconnaissance faciale
@@ -63,7 +66,7 @@ npm install
 npm start
 ```
 
-## État actuel : v1.5
+## État actuel : v1.5.1
 Le cœur du projet est fonctionnel de bout en bout : gestion des employés (CRUD + import
 en masse), authentification JWT avec droits d'accès par rôle, pointage par reconnaissance
 faciale testable en direct via la webcam (y compris par un visiteur sans compte, via
@@ -74,11 +77,12 @@ faciale testable en direct via la webcam (y compris par un visiteur sans compte,
   Congés et Absences, qui leur donneront leur périmètre propre.
 - L'assiduité estime les jours ouvrés (jours de semaine du mois) sans tenir compte des
   jours fériés ni des congés/absences : un employé en congé apparaît comme absent.
-- Les photos uploadées en ligne sont stockées sur le disque éphémère de l'hébergeur : elles
-  disparaissent à chaque redéploiement ou redémarrage. Un placeholder s'affiche à la place.
-  Un stockage externe (Cloudinary) est prévu. La reconnaissance faciale n'est pas
-  affectée, les empreintes étant stockées en base.
+- Les photos sont hébergées sur Cloudinary avec une URL publique non listée : adapté à une
+  démonstration avec des visages fictifs. Pour de vraies données, il faudrait une diffusion
+  privée (URLs signées). Les photos envoyées en ligne avant la v1.5.1 ont été perdues : elles
+  affichent un placeholder tant qu'elles ne sont pas ré-envoyées.
 - Les comptes créés via `/demo-pointage` (`est_test: true`) s'accumulent en base sans
   nettoyage automatique, et apparaissent dans la liste des employés de l'administration.
 - Le thème (`/api/apparence/settings`) n'est pas encore implémenté : 404 silencieuse en
   console, sans impact (couleur par défaut appliquée).
+  

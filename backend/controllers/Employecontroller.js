@@ -11,6 +11,7 @@ const XLSX = require("xlsx");
 const fs = require("fs");
 const path = require("path");
 const AdmZip = require("adm-zip");
+const { televerserPhotos, supprimerPhotos } = require("../services/photoStorage");
 
 // ─── HELPER : trouver les IDs d'employés par département ─────────────────────
 const getEmployeIdsByDepartement = async (departementId) => {
@@ -257,7 +258,9 @@ const getPlanningEmploye = async (req, res) => {
 };
 
 // ─── CRÉER EMPLOYÉ ────────────────────────────────────────────────────────────
+// Dans creerEmploye
 const creerEmploye = async (req, res) => {
+  let photosTeleversees = []; // photos déjà envoyées vers Cloudinary (à retirer en cas d'échec)
   try {
     const {
       matricule,
@@ -287,19 +290,11 @@ const creerEmploye = async (req, res) => {
       return res.status(400).json({ message: "Ce matricule est déjà utilisé" });
     }
 
-    // Récupérer les photos
-    let photos = [];
-    if (req.files && req.files.length > 0) {
-      photos = req.files.map((f) => f.filename);
-    }
+    // Photos reçues en mémoire : rien n'est encore envoyé nulle part
+    const fichiers = req.files || [];
 
     // VALIDATION CRITIQUE : Au moins 3 photos
-    if (photos.length < 3) {
-      // Supprimer les photos déjà uploadées
-      photos.forEach((photo) => {
-        const chemin = path.join(__dirname, "../uploads", photo);
-        if (fs.existsSync(chemin)) fs.unlinkSync(chemin);
-      });
+    if (fichiers.length < 3) {
       return res
         .status(400)
         .json({ message: "Au moins 3 photos sont requises" });
@@ -308,6 +303,10 @@ const creerEmploye = async (req, res) => {
     // Hasher le mot de passe
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(mot_de_passe, salt);
+
+    // Envoi vers Cloudinary EN DERNIER, une fois toutes les validations passées :
+    // un formulaire refusé ne laisse donc aucune photo orpheline.
+    photosTeleversees = await televerserPhotos(fichiers);
 
     // Créer l'employé
     const employe = new Employe({
@@ -324,26 +323,22 @@ const creerEmploye = async (req, res) => {
       role,
       poste_actuel,
       horaire,
-      photo: photos,
+      photo: photosTeleversees,
     });
 
     await employe.save();
 
     res.status(201).json({ message: "Employé créé avec succès", employe });
   } catch (error) {
-    // Nettoyer les photos en cas d'erreur
-    if (req.files) {
-      req.files.forEach((file) => {
-        const chemin = path.join(__dirname, "../uploads", file.filename);
-        if (fs.existsSync(chemin)) fs.unlinkSync(chemin);
-      });
-    }
+    // L'employé n'a pas été enregistré : retirer les photos déjà envoyées
+    await supprimerPhotos(photosTeleversees);
     res.status(500).json({ message: error.message });
   }
 };
 
 // ─── MODIFIER INFOS EMPLOYÉ ───────────────────────────────────────────────────
 const modifierEmploye = async (req, res) => {
+  let nouvellesPhotosTeleversees = []; // nouvelles photos envoyées vers Cloudinary (à retirer en cas d'échec)
   try {
     const { id } = req.params;
     const employe = await Employe.findById(id);
@@ -391,32 +386,21 @@ const modifierEmploye = async (req, res) => {
       photosFinales = employe.photo;
     }
 
-    let nouvellesPhotos = [];
-    if (req.files && req.files.length > 0) {
-      nouvellesPhotos = req.files.map((f) => f.filename);
-      photosFinales = [...photosFinales, ...nouvellesPhotos];
-    }
+    // Nouvelles photos reçues en mémoire (envoyées vers Cloudinary plus bas)
+    const nouveauxFichiers = req.files || [];
 
-    // Validation des photos
-    if (photosFinales.length < 3) {
-      nouvellesPhotos.forEach((photo) => {
-        const chemin = path.join(__dirname, "../uploads", photo);
-        if (fs.existsSync(chemin)) fs.unlinkSync(chemin);
-      });
+    // Validation des photos (conservées + nouvelles)
+    if (photosFinales.length + nouveauxFichiers.length < 3) {
       return res.status(400).json({
         message: " Au moins 3 photos sont requises",
         field: "photos",
       });
     }
 
-    // Supprimer les anciennes photos
+    // Photos actuelles qui ne sont plus conservées : supprimées APRÈS l'enregistrement
     const photosASupprimer = employe.photo.filter(
       (p) => !photosFinales.includes(p),
     );
-    photosASupprimer.forEach((photo) => {
-      const chemin = path.join(__dirname, "../uploads", photo);
-      if (fs.existsSync(chemin)) fs.unlinkSync(chemin);
-    });
 
     // Mettre à jour les champs
     const champsModifiables = [
@@ -448,8 +432,14 @@ const modifierEmploye = async (req, res) => {
       );
     }
 
-    employe.photo = photosFinales;
+    // Envoi des nouvelles photos vers Cloudinary, en dernier (tout est validé)
+    nouvellesPhotosTeleversees = await televerserPhotos(nouveauxFichiers);
+    employe.photo = [...photosFinales, ...nouvellesPhotosTeleversees];
     await employe.save();
+
+    // Enregistré : on ne nettoie plus les nouvelles photos, et on supprime les anciennes
+    nouvellesPhotosTeleversees = [];
+    await supprimerPhotos(photosASupprimer);
 
     res.json({
       message: " Employé modifié avec succès",
@@ -457,6 +447,9 @@ const modifierEmploye = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
+
+    // Modification refusée : retirer les nouvelles photos déjà envoyées
+    await supprimerPhotos(nouvellesPhotosTeleversees);
 
     // Gérer l'erreur de duplication MongoDB
     if (error.code === 11000) {
@@ -520,18 +513,9 @@ const supprimerEmploye = async (req, res) => {
         : Promise.resolve(),
     ]);
 
-    // Supprimer les photos
-    if (employe.photo && employe.photo.length > 0) {
-      const fs = require("fs");
-      const path = require("path");
-      employe.photo.forEach((photo) => {
-        const chemin = path.join(__dirname, "../uploads", photo);
-        if (fs.existsSync(chemin)) fs.unlinkSync(chemin);
-      });
-    }
-
-    // Supprimer l'employé
+    // Supprimer l'employé, puis ses photos (Cloudinary, ou disque pour d'anciennes photos locales)
     await employe.deleteOne();
+    await supprimerPhotos(employe.photo || []);
 
     res.json({
       message: "Employé supprimé avec succès",
@@ -724,6 +708,7 @@ const importerEmployes = async (req, res) => {
     for (let idx = 0; idx < lignes.length; idx++) {
       const ligne = lignes[idx];
       const numLigne = idx + 2;
+      let photosTeleversees = []; // photos de cette ligne déjà envoyées vers Cloudinary
       
       try {
         // Validation des champs obligatoires
@@ -827,40 +812,39 @@ const importerEmployes = async (req, res) => {
           }
         }
         
-        // Récupérer les photos par les noms spécifiés dans l'Excel
-        let photosTrouvees = [];
-        
+        // Récupérer les photos du ZIP par les noms indiqués dans l'Excel (en mémoire)
+        const buffersPhotos = [];
+
         if (ligne.nom_fichier_photo) {
           const nomsPhotos = String(ligne.nom_fichier_photo).split(';').map(n => n.trim());
-          
+
           console.log(`🔍 Recherche photos pour ${matriculeStr}:`, nomsPhotos);
-          
+
           for (const nomPhoto of nomsPhotos) {
             if (photosIndex.has(nomPhoto)) {
-              const buffer = photosIndex.get(nomPhoto);
-              const extension = path.extname(nomPhoto);
-              const filename = `${Date.now()}-${Math.random()}-${nomPhoto}`;
-              const filepath = path.join(__dirname, '../uploads', filename);
-              fs.writeFileSync(filepath, buffer);
-              photosTrouvees.push(filename);
+              buffersPhotos.push({ buffer: photosIndex.get(nomPhoto) });
               console.log(`✅ Photo trouvée: ${nomPhoto}`);
             } else {
               console.log(`❌ Photo non trouvée: ${nomPhoto}`);
             }
           }
         }
-        
+
         // VALIDATION : Au moins 3 photos
-        if (photosTrouvees.length < 3) {
+        if (buffersPhotos.length < 3) {
           resultats.erreurs.push({
             ligne: numLigne,
             matricule: matriculeStr,
-            erreur: `Au moins 3 photos requises. Trouvées: ${photosTrouvees.length}. Photos cherchées: ${ligne.nom_fichier_photo || "aucune"}`
+            erreur: `Au moins 3 photos requises. Trouvées: ${buffersPhotos.length}. Photos cherchées: ${ligne.nom_fichier_photo || "aucune"}`
           });
           resultats.resume.erreurs++;
           continue;
         }
-        
+
+        // Envoi vers Cloudinary APRÈS toutes les validations de la ligne :
+        // une ligne refusée ne laisse aucune photo orpheline.
+        photosTeleversees = await televerserPhotos(buffersPhotos);
+
         // Créer l'employé
         const nouvelEmploye = new Employe({
           matricule: matriculeStr,
@@ -874,7 +858,7 @@ const importerEmployes = async (req, res) => {
           date_embauche: formaterDate(ligne.date_embauche),
           date_fin_contrat: formaterDate(ligne.date_fin_contrat),
           role: ligne.role || "employe",
-          photo: photosTrouvees,
+          photo: photosTeleversees,
           poste_actuel: posteId,
           horaire: horaireId  // ← Maintenant accepte le nom de l'horaire
         });
@@ -890,13 +874,14 @@ const importerEmployes = async (req, res) => {
           matricule: matriculeStr,
           nom: ligne.nom,
           prenom: ligne.prenom,
-          photos: photosTrouvees.length,
+          photos: photosTeleversees.length,
           horaire: horaireId ? "assigné" : "non assigné"
         });
         resultats.resume.crees++;
         
       } catch (err) {
         console.error(`Erreur ligne ${numLigne}:`, err);
+        await supprimerPhotos(photosTeleversees); // l'employé n'a pas été enregistré
         resultats.erreurs.push({
           ligne: numLigne,
           matricule: ligne.matricule || "?",

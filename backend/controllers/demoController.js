@@ -1,16 +1,19 @@
 // controllers/demoController.js
 //
 // v1.3 — Flux PUBLIC (sans authentification) permettant à un visiteur du
-// portfolio (un recruteur, par exemple) de s'inscrire comme "employé de
-// test" avec sa propre webcam, puis de tester le pointage par
-// reconnaissance faciale en direct.
+// portfolio de s'inscrire comme "employé de test" avec sa webcam, puis de
+// tester le pointage par reconnaissance faciale en direct.
 //
-// Toute donnée créée ici porte est_test: true, pour la distinguer des
-// vrais employés et pour qu'un visiteur ne puisse jamais modifier les
-// données biométriques de quelqu'un d'autre via ce flux public.
+// v1.5.1 — Les photos des visiteurs ne sont PLUS conservées : le frontend ne
+// les envoie plus au backend (il les donne uniquement au service de
+// reconnaissance, qui les analyse sans les stocker). On n'enregistre que les
+// empreintes numériques. Un visiteur n'a donc aucune photo de lui sur un
+// stockage public.
+//
+// Toute donnée créée ici porte est_test: true, pour la distinguer des vrais
+// employés et pour qu'un visiteur ne puisse jamais modifier les données
+// biométriques de quelqu'un d'autre via ce flux public.
 
-const fs = require("fs");
-const path = require("path");
 const Employe = require("../models/Employe");
 const Poste = require("../models/Poste");
 const Structure = require("../models/Structure");
@@ -41,20 +44,11 @@ const getOuCreerPosteDemo = async () => {
   return poste._id;
 };
 
-// POST /api/demo/employe-test  (PUBLIC)
+// POST /api/demo/employe-test  (PUBLIC) — corps JSON : { prenom, nom }
 const creerEmployeTest = async (req, res) => {
   try {
-    const photos = (req.files || []).map((f) => f.filename);
-    if (photos.length < 3) {
-      photos.forEach((p) => {
-        const chemin = path.join(__dirname, "../uploads", p);
-        if (fs.existsSync(chemin)) fs.unlinkSync(chemin);
-      });
-      return res.status(400).json({ message: "3 photos sont requises pour s'inscrire à la démo." });
-    }
-
-    const prenom = (req.body.prenom || "Visiteur").trim().slice(0, 40);
-    const nom = (req.body.nom || "Démo").trim().slice(0, 40);
+    const prenom = String(req.body?.prenom || "Visiteur").trim().slice(0, 40) || "Visiteur";
+    const nom = String(req.body?.nom || "Démo").trim().slice(0, 40) || "Démo";
 
     const suffixe = Date.now();
     const motDePasseAleatoire = Math.random().toString(36).slice(2, 12);
@@ -66,18 +60,17 @@ const creerEmployeTest = async (req, res) => {
       matricule: `TEST-${suffixe}`,
       nom,
       prenom,
-      email: `demo-${suffixe}@entreprise-test.dz`,
+      email: `demo-${suffixe}@portfolio.test`,
       mot_de_passe: hashedPassword,
       role: "employe",
       poste_actuel,
-      photo: photos,
+      photo: [],
       est_test: true,
     });
 
     res.status(201).json({
       message: "Inscription à la démo réussie.",
       employe_id: employe._id,
-      photos,
     });
   } catch (err) {
     console.error("Erreur creerEmployeTest:", err);

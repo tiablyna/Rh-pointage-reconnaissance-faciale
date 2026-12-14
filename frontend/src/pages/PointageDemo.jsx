@@ -58,7 +58,7 @@ export default function PointageDemo() {
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        videoRef.current.play().catch(() => {});
+        videoRef.current.play().catch(() => { });
       }
     } catch (e) {
       setErreur("Impossible d'accéder à la webcam. Vérifie les autorisations de ton navigateur.");
@@ -84,7 +84,7 @@ export default function PointageDemo() {
       if (videoRef.current.srcObject !== streamRef.current) {
         videoRef.current.srcObject = streamRef.current;
       }
-      videoRef.current.play().catch(() => {});
+      videoRef.current.play().catch(() => { });
     }
   }, [etape]);
 
@@ -161,14 +161,12 @@ export default function PointageDemo() {
     setEtape("encodage");
 
     try {
-      // 1) Créer l'employé de test côté backend (stocke les photos)
+      // 1) Créer l'employé de test côté backend (les photos ne sont ni envoyées ni conservées)
       setProgression("Création du profil de démo...");
-      const formData = new FormData();
-      formData.append("prenom", prenom || "Visiteur");
-      formData.append("nom", nom || "Démo");
-      photosCapturees.forEach((blob, i) => formData.append("photos", blob, `photo${i}.jpg`));
-
-      const { data: creation } = await serviceDemoPointage.creerEmployeTest(formData);
+      const { data: creation } = await serviceDemoPointage.creerEmployeTest({
+        prenom: prenom || "Visiteur",
+        nom: nom || "Démo",
+      });
       setEmployeId(creation.employe_id);
 
       // 2) Demander au service Python l'embedding de chaque photo
@@ -178,7 +176,7 @@ export default function PointageDemo() {
         const fd = new FormData();
         fd.append("photo", photosCapturees[i], `photo${i}.jpg`);
         const { data } = await serviceReconnaissance.encoder(fd);
-        encodages.push({ photo_source: creation.photos[i], encodage: data.embedding });
+        encodages.push({ photo_source: `capture-${i + 1}`, encodage: data.embedding });
       }
 
       // 3) Sauvegarder les empreintes sur le profil de démo
@@ -272,9 +270,9 @@ export default function PointageDemo() {
         <>
           <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
             <input placeholder="Prénom (optionnel)" value={prenom} onChange={(e) => setPrenom(e.target.value)}
-                   style={{ flex: 1, padding: 8 }} />
+              style={{ flex: 1, padding: 8 }} />
             <input placeholder="Nom (optionnel)" value={nom} onChange={(e) => setNom(e.target.value)}
-                   style={{ flex: 1, padding: 8 }} />
+              style={{ flex: 1, padding: 8 }} />
           </div>
 
           <p style={{ fontSize: 14, color: "#555" }}>
