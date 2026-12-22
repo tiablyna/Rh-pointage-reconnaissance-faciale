@@ -69,18 +69,18 @@ function Login() {
   return (
     <div className="lg-page">
       {/* ── Panneau gauche : marque ── */}
-      <div className="lg-brand-shadow-wrap"> 
+      <div className="lg-brand-shadow-wrap">
         <aside
-        className="lg-brand"
-        style={appearance.background ? { backgroundImage: `linear-gradient(rgba(26,34,56,.82), rgba(26,34,56,.82)), url(${appearance.background})` } : undefined}
-      >
-        <div className="lg-brand-content">
-          <img src={logo} alt="Argus" className="lg-brand-logo" />
-          <h1>Argus</h1>
-          <p>Gestion des ressources humaines, pointage et suivi des présences.</p>
-        </div>
-        <span className="lg-brand-foot">© {new Date().getFullYear()} Argus</span>
-      </aside>
+          className="lg-brand"
+          style={appearance.background ? { backgroundImage: `linear-gradient(rgba(26,34,56,.82), rgba(26,34,56,.82)), url(${appearance.background})` } : undefined}
+        >
+          <div className="lg-brand-content">
+            <img src={logo} alt="Argus" className="lg-brand-logo" />
+            <h1>Argus</h1>
+            <p>Gestion des ressources humaines, pointage et suivi des présences.</p>
+          </div>
+          <span className="lg-brand-foot">© {new Date().getFullYear()} Argus</span>
+        </aside>
       </div>
       {/* ── Panneau droit : formulaire ── */}
       <main className="lg-form-zone">
@@ -137,7 +137,9 @@ function Login() {
           <button type="submit" className="lg-submit" disabled={chargement}>
             {chargement ? "Connexion..." : "Se connecter"}
           </button>
-
+          <p className="lg-demo">
+            Employé ? <a href="/borne">Pointer maintenant</a>
+          </p>
           <p className="lg-demo">
             Pas de compte ? <a href="/demo-pointage">Essayer la démo de pointage par webcam</a>
           </p>

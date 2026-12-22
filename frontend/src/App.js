@@ -14,6 +14,7 @@ import PointageDemo from "./pages/PointageDemo";
 import Dashboard from "./pages/Dashboard";
 import Assiduite from "./pages/Assiduite";
 import MonProfil from "./pages/MonProfil";
+import Borne from "./pages/Borne";
 import { estConnecte, getUtilisateur, accueilPourRole } from "./utils/auth";
 
 const ADMIN = ["admin"];
@@ -55,6 +56,7 @@ function App() {
           <Route path="/mon-profil" element={<PrivateRoute><MonProfil /></PrivateRoute>} />
 
           <Route path="*" element={<div>Page non trouvée</div>} />
+          <Route path="/borne" element={<Borne />} />
         </Routes>
       </Router>
     </ThemeProvider>

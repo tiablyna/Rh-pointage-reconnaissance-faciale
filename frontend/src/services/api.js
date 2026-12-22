@@ -46,6 +46,7 @@ export const serviceEmployes = {
   obtenirTous: (params) => API.get("/employes", { params }),
   obtenirParId: (id) => API.get(`/employes/${id}`),
   obtenirCarriere: (id) => API.get(`/employes/${id}/carriere`),
+  obtenirPhoto: (id, index) => API.get(`/employes/${id}/photos/${index}`, { responseType: "blob" }),
   obtenirPlanning: (id, params) =>
     API.get(`/employes/${id}/planning`, { params }),
 
@@ -70,6 +71,7 @@ export const serviceEmployes = {
     API.post("/employes/import/masse", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     }),
+  
 };
 
 // ─── POSTES (v1.0) ────────────────────────────────────────────────────────────
@@ -118,8 +120,8 @@ export const serviceReconnaissance = {
   // formData : champ "photo"
   encoder: (formData) => APIReconnaissance.post("/encoder", formData),
   // formData : champs "photo" + "type" ("entree" ou "sortie")
-  reconnaitre: (formData) => APIReconnaissance.post("/reconnaitre", formData),
-};
+reconnaitre: (formData, cle) =>
+  APIReconnaissance.post("/reconnaitre", formData, cle ? { headers: { "X-Cle-Borne": cle } } : undefined),};
 
 // ─── POINTAGES ────────────────────────────────────────────────────────────────
 export const servicePointage = {
@@ -127,7 +129,7 @@ export const servicePointage = {
   obtenirRecents: (limit = 20) => API.get("/pointages", { params: { limit } }),
   // v1.4 — assiduité mensuelle : params = { mois, annee }
   obtenirAssiduite: (params) => API.get("/pointages/assiduite", { params }),
-
+  pointerMoi: (id, formData) => API.post(`/pointages/employe/${id}`, formData),
   // À VENIR — routes backend pas encore implémentées
   obtenirAujourdhui: () => API.get("/pointages/aujourdhui"),
   obtenirHistorique: (params) => API.get("/pointages/historique", { params }),

@@ -5,8 +5,8 @@ import Sidebar from "../components/Sidebar";
 import { serviceEmployes, serviceStructures, servicePostes, serviceHoraires } from "../services/api";
 import { FaArrowLeft, FaCamera, FaTimes, FaCheck, FaEye, FaEyeSlash, FaTrash, FaSave } from "react-icons/fa";
 import ToastNotif from "../components/ToastNotif";
-import PhotoAvecSecours from "../components/PhotoAvecSecours";
 import { useTheme } from "../context/ThemeContext";
+import PhotoChiffree from "../components/PhotosChiffree";
 
 function construireUrl(chemin) {
   if (!chemin) return null;
@@ -17,7 +17,7 @@ function construireUrl(chemin) {
 }
 
 const emailValide = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
-const telValide   = (t) => !t || /^[0-9\s\+\-\(\)]{7,15}$/.test(t);
+const telValide = (t) => !t || /^[0-9\s\+\-\(\)]{7,15}$/.test(t);
 
 export default function ModifierEmploye() {
   const { id } = useParams();
@@ -25,22 +25,22 @@ export default function ModifierEmploye() {
   const { couleur: couleurPrincipale } = useTheme();
 
   const [departements, setDepartements] = useState([]);
-  const [tousPostes,   setTousPostes]   = useState([]);
-  const [postes,       setPostes]       = useState([]);
-  const [horaires,     setHoraires]     = useState([]);
+  const [tousPostes, setTousPostes] = useState([]);
+  const [postes, setPostes] = useState([]);
+  const [horaires, setHoraires] = useState([]);
 
   // Photos
   const [photosExistantes, setPhotosExistantes] = useState([]);
-  const [photosASupprime,  setPhotosASupprime]  = useState([]);
-  const [nouvellesPhotos,  setNouvellesPhotos]  = useState([]);
-  const [previews,         setPreviews]         = useState([]);
+  const [photosASupprime, setPhotosASupprime] = useState([]);
+  const [nouvellesPhotos, setNouvellesPhotos] = useState([]);
+  const [previews, setPreviews] = useState([]);
 
-  const [form,       setForm]       = useState(null);
-  const [erreurs,    setErreurs]    = useState({});
+  const [form, setForm] = useState(null);
+  const [erreurs, setErreurs] = useState({});
   const [chargement, setChargement] = useState(false);
-  const [succes,     setSucces]     = useState(false);
-  const [voirMdp,    setVoirMdp]    = useState(false);
-  const [mdpChange,  setMdpChange]  = useState(false);
+  const [succes, setSucces] = useState(false);
+  const [voirMdp, setVoirMdp] = useState(false);
+  const [mdpChange, setMdpChange] = useState(false);
   const [nouveauMdp, setNouveauMdp] = useState("");
 
   // Toast notifications
@@ -55,7 +55,7 @@ export default function ModifierEmploye() {
     const couleurs = {
       succes: "#0ca678",
       erreur: "#e03131",
-      alerte:  couleurPrincipale   
+      alerte: couleurPrincipale
     };
     setToast({
       visible: true,
@@ -89,19 +89,19 @@ export default function ModifierEmploye() {
         "";
 
       setForm({
-        matricule:       emp.matricule       || "",
-        nom:             emp.nom             || "",
-        prenom:          emp.prenom          || "",
-        email:           emp.email           || "",
-        telephone:       emp.telephone       || "",
-        date_naissance:  emp.date_naissance  ? emp.date_naissance.split("T")[0] : "",
-        lieu_naissance:  emp.lieu_naissance  || "",
-        date_embauche:   emp.date_embauche   ? emp.date_embauche.split("T")[0] : "",
-        date_fin_contrat:emp.date_fin_contrat ? emp.date_fin_contrat.split("T")[0] : "",
-        role:            emp.role            || "employe",
-        structure:       String(structureId),
-        poste_actuel:    String(emp.poste_actuel?._id || emp.poste_actuel || ""),
-        horaire:         String(emp.horaire?._id || emp.horaire || ""),
+        matricule: emp.matricule || "",
+        nom: emp.nom || "",
+        prenom: emp.prenom || "",
+        email: emp.email || "",
+        telephone: emp.telephone || "",
+        date_naissance: emp.date_naissance ? emp.date_naissance.split("T")[0] : "",
+        lieu_naissance: emp.lieu_naissance || "",
+        date_embauche: emp.date_embauche ? emp.date_embauche.split("T")[0] : "",
+        date_fin_contrat: emp.date_fin_contrat ? emp.date_fin_contrat.split("T")[0] : "",
+        role: emp.role || "employe",
+        structure: String(structureId),
+        poste_actuel: String(emp.poste_actuel?._id || emp.poste_actuel || ""),
+        horaire: String(emp.horaire?._id || emp.horaire || ""),
       });
     }).catch(err => {
       console.error(err);
@@ -153,39 +153,39 @@ export default function ModifierEmploye() {
 
   const valider = () => {
     const nv = {};
-    
+
     if (!form.matricule.trim()) {
       nv.matricule = "Le matricule est obligatoire";
     } else if (!/^[A-Za-z0-9\-_]+$/.test(form.matricule)) {
       nv.matricule = "Le matricule ne doit contenir que des lettres, chiffres, tirets et underscores";
     }
-    
+
     if (!form.nom.trim() || form.nom.trim().length < 2) {
       nv.nom = "Le nom doit contenir au moins 2 caractères";
     }
-    
+
     if (!form.prenom.trim() || form.prenom.trim().length < 2) {
       nv.prenom = "Le prénom doit contenir au moins 2 caractères";
     }
-    
+
     if (!form.email.trim()) {
       nv.email = "L'email est obligatoire";
     } else if (!emailValide(form.email)) {
       nv.email = "Adresse email invalide";
     }
-    
+
     if (form.telephone && !telValide(form.telephone)) {
       nv.telephone = "Numéro de téléphone invalide (7-15 chiffres)";
     }
-    
+
     if (!form.structure) {
       nv.structure = "Le département est obligatoire";
     }
-    
+
     if (!form.poste_actuel) {
       nv.poste_actuel = "Le poste est obligatoire";
     }
-    
+
     if (mdpChange) {
       if (!nouveauMdp) {
         nv.mot_de_passe = "Saisissez le nouveau mot de passe";
@@ -195,41 +195,41 @@ export default function ModifierEmploye() {
         nv.mot_de_passe = "Le mot de passe doit contenir au moins une lettre et un chiffre";
       }
     }
-    
+
     // Validation des photos (au moins 3)
     const totalPhotosApresModif = (photosExistantes.length - photosASupprime.length) + nouvellesPhotos.length;
     if (totalPhotosApresModif < 3) {
       nv.photos = `Au moins 3 photos sont requises (actuellement: ${totalPhotosApresModif}/3)`;
     }
-    
+
     if (form.date_embauche && form.date_fin_contrat &&
-        new Date(form.date_fin_contrat) <= new Date(form.date_embauche)) {
+      new Date(form.date_fin_contrat) <= new Date(form.date_embauche)) {
       nv.date_fin_contrat = "La date de fin doit être après la date d'embauche";
     }
 
     setErreurs(nv);
-    
+
     if (Object.keys(nv).length > 0) {
       const premierChamp = Object.keys(nv)[0];
       const messageErreur = nv[premierChamp];
       afficherToast(`⚠️ ${messageErreur}`, "alerte");
       return false;
     }
-    
+
     return true;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!valider()) return;
-    
+
     setChargement(true);
     try {
       const formData = new FormData();
       const champsTexte = [
-        "matricule","nom","prenom","email","telephone",
-        "date_naissance","lieu_naissance","date_embauche","date_fin_contrat",
-        "role","poste_actuel","horaire"
+        "matricule", "nom", "prenom", "email", "telephone",
+        "date_naissance", "lieu_naissance", "date_embauche", "date_fin_contrat",
+        "role", "poste_actuel", "horaire"
       ];
       champsTexte.forEach(k => { if (form[k]) formData.append(k, form[k]); });
 
@@ -242,34 +242,34 @@ export default function ModifierEmploye() {
       nouvellesPhotos.forEach(p => formData.append("photos", p));
 
       await serviceEmployes.modifier(id, formData);
-      
+
       afficherToast("✅ Employé modifié avec succès !", "succes");
       setSucces(true);
       setTimeout(() => navigate(`/employes/${id}`), 2000);
-      
+
     } catch (err) {
       const response = err.response?.data;
       const msg = response?.message || "Erreur lors de la modification";
-      
+
       // Gérer les erreurs de duplication
       if (response?.field === "matricule") {
         afficherToast(`❌ ${msg}`, "erreur");
         setErreurs({ matricule: msg });
         // Scroll vers le champ matricule
         setTimeout(() => {
-          document.querySelector('input[name="matricule"]')?.scrollIntoView({ 
-            behavior: 'smooth', 
-            block: 'center' 
+          document.querySelector('input[name="matricule"]')?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
           });
         }, 100);
-      } 
+      }
       else if (response?.field === "email") {
         afficherToast(`❌ ${msg}`, "erreur");
         setErreurs({ email: msg });
         setTimeout(() => {
-          document.querySelector('input[name="email"]')?.scrollIntoView({ 
-            behavior: 'smooth', 
-            block: 'center' 
+          document.querySelector('input[name="email"]')?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
           });
         }, 100);
       }
@@ -318,7 +318,7 @@ export default function ModifierEmploye() {
 
   const stylChamp = (champ) => ({
     borderColor: erreurs[champ] ? "#e03131" : undefined,
-    boxShadow:   erreurs[champ] ? "0 0 0 2px #ffc9c944" : undefined,
+    boxShadow: erreurs[champ] ? "0 0 0 2px #ffc9c944" : undefined,
   });
 
   const totalPhotosApresModif = (photosExistantes.length - photosASupprime.length) + nouvellesPhotos.length;
@@ -330,7 +330,7 @@ export default function ModifierEmploye() {
       <main className="main">
 
         {/* Toast Notification */}
-        <ToastNotif 
+        <ToastNotif
           visible={toast.visible}
           message={toast.message}
           type={toast.type}
@@ -357,12 +357,12 @@ export default function ModifierEmploye() {
 
         {/* Alerte photos manquantes */}
         {photosManquantes && (
-          <div style={{ 
-            background: "#fff5f5", 
-            border: "1px solid #ffc9c9", 
-            borderLeft: "4px solid #e03131", 
-            borderRadius: 8, 
-            padding: "12px 16px", 
+          <div style={{
+            background: "#fff5f5",
+            border: "1px solid #ffc9c9",
+            borderLeft: "4px solid #e03131",
+            borderRadius: 8,
+            padding: "12px 16px",
             marginBottom: 16,
             display: "flex",
             alignItems: "center",
@@ -389,9 +389,9 @@ export default function ModifierEmploye() {
           {/* ─── GESTION PHOTOS ─── */}
           <div className="detail-section" style={{ borderColor: photosManquantes ? "#e03131" : undefined }}>
             <h4 className="detail-section-titre">
-              PHOTOS 
-              <span style={{ 
-                fontSize: "0.75rem", 
+              PHOTOS
+              <span style={{
+                fontSize: "0.75rem",
                 color: photosManquantes ? "#e03131" : totalPhotosApresModif >= 3 ? "#0ca678" : couleurPrincipale,
                 marginLeft: 10
               }}>
@@ -406,16 +406,18 @@ export default function ModifierEmploye() {
                 const aSupprimer = photosASupprime.includes(chemin);
                 return (
                   <div key={i} style={{ position: "relative", cursor: "pointer" }} onClick={() => toggleSupprimerPhoto(chemin)}>
-                    <PhotoAvecSecours
-                      src={construireUrl(chemin)}
-                      style={{ 
+                    <PhotoChiffree
+                      employeId={id}
+                      index={i}
+                      url={construireUrl(chemin)}
+                      style={{
                         width: 80, height: 80, borderRadius: 12, objectFit: "cover",
                         border: aSupprimer ? "3px solid #e03131" : "2px solid #e4e6ea",
                         opacity: aSupprimer ? 0.5 : 1,
                         transition: "0.2s"
                       }}
                     />
-                    
+
                     {aSupprimer && (
                       <div style={{ position: "absolute", inset: 0, background: "#e0313133", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>
                         <FaTrash color="#e03131" size={20} />
@@ -596,14 +598,14 @@ export default function ModifierEmploye() {
             <button type="button" className="modal-btn-annuler" onClick={() => navigate(`/employes/${id}`)}>
               Annuler
             </button>
-            <button 
-              type="submit" 
-              className="detail-btn-approuver" 
-              style={{ 
-                background: photosManquantes ? "#ccc" : couleurPrincipale, 
+            <button
+              type="submit"
+              className="detail-btn-approuver"
+              style={{
+                background: photosManquantes ? "#ccc" : couleurPrincipale,
                 minWidth: 200,
                 cursor: photosManquantes ? "not-allowed" : "pointer"
-              }} 
+              }}
               disabled={chargement || photosManquantes}
             >
               {chargement ? ("Enregistrement...") : (<> <FaSave /> Enregistrer les modifications</>)}

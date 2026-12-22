@@ -14,7 +14,7 @@ const {
   importerEmployes,
 } = require("../controllers/Employecontroller");
 const { verifyToken, autoriser } = require("../middleware/authMiddleware");
-
+const {voirPhoto} = require("../controllers/photosController");
 // Droits d'accès (v1.5) :
 //   - écriture (création, modification, suppression, carrière, import) : admin uniquement ;
 //   - liste complète : admin uniquement ;
@@ -72,6 +72,7 @@ router.post("/",                   verifyToken, autoriser(ADMIN), uploadPhotos.a
 router.put("/:id",                 verifyToken, autoriser(ADMIN), uploadPhotos.array("photos", 10), modifierEmploye);
 router.delete("/:id",              verifyToken, autoriser(ADMIN), supprimerEmploye);
 router.post("/:id/carriere",       verifyToken, autoriser(ADMIN), gererCarriere);
+router.get("/:id/photos/:index", verifyToken, adminOuSoi(), voirPhoto);
 
 // Import en masse : POST /api/employes/import
 // Body multipart : champ "excel" (.xlsx) + champ "zip" (.zip)
@@ -88,5 +89,7 @@ router.get("/calendrier/:employeId", verifyToken, adminOuSoi("employeId"), (req,
   req.query.format = "calendrier";
   return getPlanningEmploye(req, res);
 });
+
+router.get("/:id/photos/:index", verifyToken, adminOuSoi(), voirPhoto);
 
 module.exports = router;

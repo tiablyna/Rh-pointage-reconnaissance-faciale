@@ -21,7 +21,7 @@ const EmployeSchema = new mongoose.Schema({
   photo: [String],
   encodages_faciaux: [
   {
-    encodage: [Number],  // tableau de 512 nombres vc deepface
+    encodage_chiffre: String,  // tableau de 512 nombres vc deepface
     photo_source: String // nom de la photo utilisée pour cet encodage
   }
 ],

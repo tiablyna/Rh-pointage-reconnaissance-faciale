@@ -18,26 +18,33 @@ const Employe = require("../models/Employe");
 const Poste = require("../models/Poste");
 const Structure = require("../models/Structure");
 const bcrypt = require("bcryptjs");
-
+const { chiffrerVecteur } = require("../services/chiffrement");
 // Trouve (ou crée au tout premier appel) le poste générique utilisé pour
 // tous les employés de démo, afin de satisfaire la contrainte "poste_actuel
 // requis" du modèle Employe sans demander ce choix au visiteur.
 const getOuCreerPosteDemo = async () => {
-  let structure = await Structure.findOne({ nom_departement: "Démo portfolio" });
+  let structure = await Structure.findOne({
+    nom_departement: "Démo portfolio",
+  });
   if (!structure) {
     structure = await Structure.create({
       nom_departement: "Démo portfolio",
-      description: "Structure utilisée pour les comptes de test créés depuis la démo publique.",
+      description:
+        "Structure utilisée pour les comptes de test créés depuis la démo publique.",
       STRacro: "DEMO",
     });
   }
 
-  let poste = await Poste.findOne({ intitule: "Visiteur (démo)", structure: structure._id });
+  let poste = await Poste.findOne({
+    intitule: "Visiteur (démo)",
+    structure: structure._id,
+  });
   if (!poste) {
     poste = await Poste.create({
       intitule: "Visiteur (démo)",
       niveau: "Démo",
-      description: "Poste générique attribué aux employés de test créés via la démo publique.",
+      description:
+        "Poste générique attribué aux employés de test créés via la démo publique.",
       structure: structure._id,
     });
   }
@@ -47,8 +54,14 @@ const getOuCreerPosteDemo = async () => {
 // POST /api/demo/employe-test  (PUBLIC) — corps JSON : { prenom, nom }
 const creerEmployeTest = async (req, res) => {
   try {
-    const prenom = String(req.body?.prenom || "Visiteur").trim().slice(0, 40) || "Visiteur";
-    const nom = String(req.body?.nom || "Démo").trim().slice(0, 40) || "Démo";
+    const prenom =
+      String(req.body?.prenom || "Visiteur")
+        .trim()
+        .slice(0, 40) || "Visiteur";
+    const nom =
+      String(req.body?.nom || "Démo")
+        .trim()
+        .slice(0, 40) || "Démo";
 
     const suffixe = Date.now();
     const motDePasseAleatoire = Math.random().toString(36).slice(2, 12);
@@ -85,22 +98,37 @@ const enregistrerEmbeddingsTest = async (req, res) => {
     const { encodages } = req.body;
 
     if (!Array.isArray(encodages) || encodages.length === 0) {
-      return res.status(400).json({ message: "Le champ 'encodages' est requis (tableau non vide)." });
+      return res
+        .status(400)
+        .json({
+          message: "Le champ 'encodages' est requis (tableau non vide).",
+        });
     }
 
     const employe = await Employe.findById(id);
-    if (!employe) return res.status(404).json({ message: "Employé non trouvé." });
+    if (!employe)
+      return res.status(404).json({ message: "Employé non trouvé." });
 
     // Garde-fou : cette route publique ne peut modifier QUE des comptes de
     // démo, jamais un vrai employé créé par l'admin.
     if (!employe.est_test) {
-      return res.status(403).json({ message: "Cette action n'est autorisée que pour les comptes de démo." });
+      return res
+        .status(403)
+        .json({
+          message: "Cette action n'est autorisée que pour les comptes de démo.",
+        });
     }
 
-    employe.encodages_faciaux = encodages;
+    employe.encodages_faciaux = encodages.map((e) => ({
+      photo_source: e.photo_source,
+      encodage_chiffre: chiffrerVecteur(e.encodage, employe._id),
+    }));
     await employe.save();
 
-    res.json({ message: "Empreintes faciales enregistrées.", employe_id: employe._id });
+    res.json({
+      message: "Empreintes faciales enregistrées.",
+      employe_id: employe._id,
+    });
   } catch (err) {
     console.error("Erreur enregistrerEmbeddingsTest:", err);
     res.status(500).json({ message: err.message });

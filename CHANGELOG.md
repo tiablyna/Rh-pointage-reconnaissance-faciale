@@ -2,6 +2,15 @@
 
 Toutes les versions notables de ce projet sont documentées ici.
 
+## [v1.6] — Pointage des employés et chiffrement biométrique
+- Borne de pointage (`/borne`), accessible depuis la page de connexion et protégée par une clé : les employés pointent leur entrée ou leur sortie par reconnaissance faciale, sans se connecter.
+- Pointage depuis « Mon profil » : le visage n'est comparé qu'à celui de l'employé connecté (`POST /api/pointages/employe/:id`).
+- Les empreintes faciales des employés sont calculées à partir de leurs photos à la création, à la modification et à l'import.
+- Chiffrement AES-256-GCM des empreintes et des photos. Les photos sont affichées via une route protégée qui les déchiffre (admin ou employé concerné).
+- Script `scripts/chiffrerDonnees.js` pour chiffrer les données existantes (simulation par défaut).
+- Correctif de sécurité : la démo publique ne compare plus les visages qu'aux comptes de test, et non plus aux vrais employés.
+- Nouvelles variables d'environnement : `FACE_KEY`, `CLE_BORNE`, `PYTHON_URL`.
+
 ## [v1.5.1] — Stockage persistant des photos
 - Les photos des employés sont envoyées vers Cloudinary et enregistrées en base sous forme d'URL permanente, au lieu du disque éphémère de l'hébergeur : elles ne disparaissent plus à chaque redéploiement.
 - Les photos sont reçues en mémoire et envoyées en dernier, après toutes les validations : un formulaire refusé ne laisse aucune photo orpheline. Si l'enregistrement échoue, les photos déjà envoyées sont retirées.
@@ -59,5 +68,5 @@ Toutes les versions notables de ce projet sont documentées ici.
 - Frontend React : liste des employés, fiche détail, création, modification, import en masse.
 
 # À venir
-- **v1.6** — Pointage pour les employés connectés et validation de la démo côté visiteur.
+
 - **v1.7 → v2.0** — Modules RH complémentaires : congés, absences, heures supplémentaires, jours fériés, horaires par équipes, notifications, puis tableau de bord complet avec graphiques.

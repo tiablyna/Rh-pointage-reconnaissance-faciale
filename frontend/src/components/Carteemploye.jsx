@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FaBuilding, FaEnvelope, FaPhone } from "react-icons/fa";
 import { useTheme } from "../context/ThemeContext"; // 👈 IMPORT AJOUTÉ
+import PhotoChiffree from "./PhotosChiffree";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // construireUrl(chemin)
@@ -36,21 +37,16 @@ export default function CarteEmploye({ employe, onClick }) {
   // Récupérer la couleur principale du thème
   const { couleur: couleurPrincipale } = useTheme();
 
-  // photoErr : devient true si l'image ne charge pas → on affiche les initiales
-  const [photoErr, setPhotoErr] = useState(false);
 
-  // URL de la photo principale (index 0 du tableau photo[])
-  const photoUrl = employe.photo?.[0] && !photoErr
-    ? construireUrl(employe.photo[0])
-    : null;
+
 
   // Dictionnaire des couleurs par rôle avec la couleur dynamique pour 'employe'
-const COULEUR_ROLE = {
-  admin:             { color: "#e64980", bg: "#fff0f6", label: "Admin" },           // rose/magenta
-  chefdeservice:     { color: "#0891b2", bg: "#e0f7fa", label: "Chef de service" }, // teal
-  chefdedepartement: { color: "#f08c00", bg: "#fff4e0", label: "Chef de dept." },   // ambre
-  employe:           { color: couleurPrincipale, bg: `${couleurPrincipale}15`, label: "Employé" }, // violet #8159e7
-};
+  const COULEUR_ROLE = {
+    admin: { color: "#e64980", bg: "#fff0f6", label: "Admin" },           // rose/magenta
+    chefdeservice: { color: "#0891b2", bg: "#e0f7fa", label: "Chef de service" }, // teal
+    chefdedepartement: { color: "#f08c00", bg: "#fff4e0", label: "Chef de dept." },   // ambre
+    employe: { color: couleurPrincipale, bg: `${couleurPrincipale}15`, label: "Employé" }, // violet #8159e7
+  };
 
   // Couleurs du rôle — fallback sur "employe" si rôle inconnu
   const role = COULEUR_ROLE[employe.role] || COULEUR_ROLE.employe;
@@ -75,16 +71,16 @@ const COULEUR_ROLE = {
       {/* ── AVATAR ───────────────────────────────────────────────────────── */}
       {/* Positionné à cheval entre la banderole et le corps grâce à margin-top négatif */}
       <div className="emp-card-avatar-wrapper">
-        {photoUrl ? (
-          <img
-            src={photoUrl}
-            alt={`${employe.prenom} ${employe.nom}`}
+        {employe.photo?.[0] ? (
+          <PhotoChiffree
+            employeId={employe._id}
+            index={0}
+            url={construireUrl(employe.photo[0])}
+            initiales={initiales}
             className="emp-card-photo"
-            style={{ borderColor: role.color }}   // bordure colorée selon le rôle
-            onError={() => setPhotoErr(true)}      // si l'image échoue → initiales
+            style={{ borderColor: role.color, color: role.color }}
           />
         ) : (
-          // Cercle avec initiales — fond coloré selon le rôle
           <div
             className="emp-card-initiales"
             style={{ background: role.color, borderColor: role.bg }}

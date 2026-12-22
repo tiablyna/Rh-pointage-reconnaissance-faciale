@@ -11,7 +11,7 @@ const XLSX = require("xlsx");
 const fs = require("fs");
 const path = require("path");
 const AdmZip = require("adm-zip");
-const { televerserPhotos, supprimerPhotos } = require("../services/photoStorage");
+const { televerserPhotos, supprimerPhotos, regenererEncodages } = require("../services/photosChiffrees");
 
 // ─── HELPER : trouver les IDs d'employés par département ─────────────────────
 const getEmployeIdsByDepartement = async (departementId) => {
@@ -327,6 +327,7 @@ const creerEmploye = async (req, res) => {
     });
 
     await employe.save();
+    await regenererEncodages(employe);
 
     res.status(201).json({ message: "Employé créé avec succès", employe });
   } catch (error) {
@@ -440,6 +441,7 @@ const modifierEmploye = async (req, res) => {
     // Enregistré : on ne nettoie plus les nouvelles photos, et on supprime les anciennes
     nouvellesPhotosTeleversees = [];
     await supprimerPhotos(photosASupprimer);
+    await regenererEncodages(employe);
 
     res.json({
       message: " Employé modifié avec succès",
@@ -868,6 +870,7 @@ const importerEmployes = async (req, res) => {
         nouvelEmploye.mot_de_passe = await bcrypt.hash(nouvelEmploye.mot_de_passe, salt);
         
         await nouvelEmploye.save();
+        await regenererEncodages(nouvelEmploye);
         
         resultats.crees.push({
           ligne: numLigne,

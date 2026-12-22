@@ -17,7 +17,9 @@ import { FaArrowsRotate } from "react-icons/fa6";
 import PlanningCalendrier from "../components/PlanningCalendrier";
 import { useTheme } from "../context/ThemeContext";
 import PhotoAvecSecours from "../components/PhotoAvecSecours";
-import {estAdmin} from "../utils/auth";
+import { estAdmin, getUtilisateur } from "../utils/auth";
+import PhotoChiffree from "../components/PhotosChiffree";
+import PointageProfil from "../components/PointageProfile";
 
 // ─────────────────────────────────────────────────────────────────────────────
 function construireUrl(chemin) {
@@ -227,12 +229,11 @@ export default function EmployeDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const admin = estAdmin();
-  
+
   const [employe, setEmploye] = useState(null);
   const [carriere, setCarriere] = useState([]);
   const [onglet, setOnglet] = useState("infos");
   const [modalCarriere, setModalCarriere] = useState(false);
-  const [photoErr, setPhotoErr] = useState(false);
   const [toast, setToast] = useState("");
   const [photoActive, setPhotoActive] = useState(0);
   const [modalSuppression, setModalSuppression] = useState(false);
@@ -295,9 +296,7 @@ export default function EmployeDetail() {
     </div>
   );
 
-  const photoUrl = employe.photo?.[photoActive] && !photoErr
-    ? construireUrl(employe.photo[photoActive])
-    : null;
+
 
   const fmt = d => d
     ? new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
@@ -307,9 +306,9 @@ export default function EmployeDetail() {
     admin: "#e64980", chefdeservice: "#0891b2",
     chefdedepartement: "#f08c00", employe: couleurPrincipale,
   };
- 
-  const couleur = couleurRole[employe.role] || couleurPrincipale;
 
+  const couleur = couleurRole[employe.role] || couleurPrincipale;
+  const initiales = `${employe.nom?.[0] || ""}${employe.prenom?.[0] || ""}`;
   const onglets = [
     { id: "infos", label: "Informations", icon: <FaUserTie /> },
     { id: "planning", label: "Planning", icon: <FaCalendarAlt /> },
@@ -396,8 +395,10 @@ export default function EmployeDetail() {
         {/* Carte identité */}
         <div className="emp-detail-carte" style={{ borderTop: `5px solid ${couleur}` }}>
           <div className="emp-detail-gauche">
-            {photoUrl
-              ? <img src={photoUrl} alt="photo" className="emp-detail-photo" style={{ borderColor: couleur , color: couleur }} onError={() => setPhotoErr(true)} />
+            {employe.photo?.[photoActive]
+              ? <PhotoChiffree employeId={employe._id} index={photoActive} initiales={initiales}
+  url={construireUrl(employe.photo[photoActive])}
+  className="emp-detail-photo" style={{ borderColor: couleur, color: couleur }} />
               : <div className="emp-detail-avatar" style={{ background: couleur }}>
                 {employe.nom?.[0]}{employe.prenom?.[0]}
               </div>
@@ -406,16 +407,11 @@ export default function EmployeDetail() {
             {employe.photo?.length > 1 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 {employe.photo.map((p, i) => (
-                  <PhotoAvecSecours
-                    key={i}
-                    src={construireUrl(p)}
-                    onClick={() => { setPhotoActive(i); setPhotoErr(false); }}
-                    style={{
-                      width: 32, height: 32, borderRadius: 6, objectFit: "cover", cursor: "pointer",
-                      opacity: photoActive === i ? 1 : 0.5,
-                      border: photoActive === i ? `2px solid ${couleur}` : "2px solid transparent",
-                    }}
-                  />
+                  <PhotoChiffree key={p} employeId={employe._id} index={i} url={construireUrl(p)}
+  initiales={initiales}
+  onClick={() => setPhotoActive(i)}
+  style={{ width: 36, height: 36, borderRadius: 8, objectFit: "cover", cursor: "pointer",
+           border: `2px solid ${i === photoActive ? couleur : "#e4e6ea"}` }} />
                 ))}
               </div>
             )}
@@ -454,14 +450,14 @@ export default function EmployeDetail() {
               </button>
               <button
                 className="emp-btn-modifier"
-                style={{ background: "#1971c2",color:"#fff", display: "flex", gap: 10, flexWrap: "wrap" }}
+                style={{ background: "#1971c2", color: "#fff", display: "flex", gap: 10, flexWrap: "wrap" }}
                 onClick={() => navigate(`/employes/${id}/modifier`)}
               >
                 <FaEdit /> Modifier
               </button>
               <button
                 className="emp-btn-supprimer"
-                style={{ background: "#e03131",color:"#fff", display: "flex", gap: 10, flexWrap: "wrap" }}
+                style={{ background: "#e03131", color: "#fff", display: "flex", gap: 10, flexWrap: "wrap" }}
                 onClick={() => setModalSuppression(true)}
               >
                 <FaTrash /> Supprimer
@@ -469,7 +465,7 @@ export default function EmployeDetail() {
             </div>
           )}
         </div>
-
+        {getUtilisateur()?.id === id && <PointageProfil employeId={id} />}
         {/* Onglets */}
         <div className="onglets" style={{ marginBottom: 20 }}>
           {onglets.map(o => (

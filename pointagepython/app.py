@@ -10,7 +10,7 @@
 #   POST /encoder      → enregistrer le visage d'un employé (génère son embedding)
 #   POST /reconnaitre   → reconnaître un visage au moment du pointage
 #
-# Le modèle ArcFace + le détecteur MTCNN sont chargés une seule fois au
+# Le modèle ArcFace + le détecteur OpenCV sont chargés une seule fois au
 # démarrage (coûteux — plusieurs secondes), d'où l'endpoint /health que le
 # frontend peut interroger pour savoir si le service est prêt.
 
@@ -31,8 +31,13 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 from pymongo import MongoClient, DESCENDING
 from dotenv import load_dotenv
-
+from bson import ObjectId
 load_dotenv()
+
+import hmac
+from chiffrement import dechiffrer_vecteur
+
+CLE_BORNE = os.environ.get("CLE_BORNE", "")
 
 MONGODB_URI = os.environ["MONGODB_URI"]
 SEUIL_DISTANCE = float(os.environ.get("SEUIL_DISTANCE", 0.50))
@@ -62,7 +67,7 @@ _modele_pret = False
 
 
 def charger_modele():
-    """Force DeepFace à charger le modèle ArcFace + le détecteur MTCNN en
+    """Force DeepFace à charger le modèle ArcFace + le détecteur OpenCV en
     mémoire dès le démarrage, plutôt qu'au premier vrai appel (évite que la
     toute première requête d'un utilisateur soit anormalement lente)."""
     global _modele_pret
@@ -79,7 +84,7 @@ def charger_modele():
     except Exception:
         pass
     _modele_pret = True
-    print("✅ Modèle ArcFace + détecteur MTCNN chargés.")
+    print(f" Modèle {MODEL_NAME} + détecteur {DETECTOR} chargés.")
 
 
 def distance_cosinus(v1, v2):
@@ -116,15 +121,19 @@ def extraire_embedding(fichier_image):
     return plus_grand["embedding"]
 
 
-def charger_embeddings_connus():
-    """Reconstruit la liste des embeddings connus à chaque appel : simple et
-    suffisant pour une démo (peu d'employés). Pour un vrai volume de
-    production, on mettrait ça en cache avec invalidation."""
+def charger_embeddings_connus(test, employe_id=None):
     embeddings, noms, ids = [], [], []
-    for emp in col_employes.find({"encodages_faciaux": {"$exists": True, "$ne": []}}):
+    filtre = {"encodages_faciaux": {"$exists": True, "$ne": []},
+              "est_test": True if test else {"$ne": True}}
+    if employe_id:
+        filtre["_id"] = ObjectId(employe_id)
+    for emp in col_employes.find(filtre):
         nom = f"{emp['prenom']} {emp['nom']}"
         for enc in emp.get("encodages_faciaux", []):
-            vecteur = enc.get("encodage")
+            try:
+                vecteur = dechiffrer_vecteur(enc["encodage_chiffre"], emp["_id"])
+            except Exception:
+                continue  # absent, altéré ou chiffré avec une autre clé
             if isinstance(vecteur, list) and len(vecteur) == 512:
                 embeddings.append(np.array(vecteur))
                 noms.append(nom)
@@ -182,6 +191,11 @@ def reconnaitre():
     if type_camera not in ("entree", "sortie"):
         return jsonify({"message": "Le champ 'type' doit être 'entree' ou 'sortie'."}), 400
 
+    # Avec la clé de borne : vrais employés. Sans clé : comptes de démo uniquement.
+    cle = request.headers.get("X-Cle-Borne")
+    if cle is not None and not (CLE_BORNE and hmac.compare_digest(cle.encode(), CLE_BORNE.encode())):
+        return jsonify({"message": "Clé de borne incorrecte."}), 401
+
     try:
         embedding_capture = extraire_embedding(request.files["photo"])
     except ValueError as e:
@@ -189,7 +203,10 @@ def reconnaitre():
     except Exception as e:
         return jsonify({"message": f"Erreur lors de l'analyse : {e}"}), 500
 
-    embeddings, noms, ids = charger_embeddings_connus()
+    cible = request.form.get("employe_id") if cle is not None else None
+    if cible and not ObjectId.is_valid(cible):
+        return jsonify({"message": "Identifiant invalide."}), 400
+    embeddings, noms, ids = charger_embeddings_connus(cle is None, cible)
     if not embeddings:
         return jsonify({
             "reconnu": False,
